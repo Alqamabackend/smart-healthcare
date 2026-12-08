@@ -1,0 +1,322 @@
+
+const prisma = require("../config/db");
+
+// Book Appointment
+
+const bookAppointment = async (req, res) => {
+  try {
+    const { doctorId, appointmentDate } = req.body;
+
+    if (!doctorId || !appointmentDate) {
+      return res.status(400).json({
+        message: "Doctor ID and appointment date are required"
+      });
+    }
+    // Only patients can book appointments
+    if (req.user.role !== "PATIENT") {
+    return res.status(403).json({
+        message: "Only patients can book appointments"
+    });
+    }
+    const date = new Date(appointmentDate);
+
+    if (isNaN(date.getTime()) || date <= new Date()) {
+      return res.status(400).json({
+        message: "Please provide a valid future appointment date"
+      });
+    }
+
+    // Validate appointment day
+    const day = date.getDay();
+
+    if (day === 0) {
+      return res.status(400).json({
+        message: "Appointments are not available on Sunday"
+      });
+    }
+
+    // Validate doctor working hours (9 AM to 5 PM)
+    const hour = date.getHours();
+    const minute = date.getMinutes();
+
+    if (hour < 9 || hour > 16 || (hour === 16 && minute > 30)) {
+      return res.status(400).json({
+        message: "Appointment time must be between 9 AM and 5 PM"
+      });
+    }
+
+    // Allow only 30-minute slots
+    if (minute !== 0 && minute !== 30) {
+      return res.status(400).json({
+        message: "Appointments are available only in 30-minute slots"
+      });
+    }
+
+    if (date.getSeconds() !== 0 || date.getMilliseconds() !== 0) {
+      return res.status(400).json({
+        message: "Invalid appointment time"
+      });
+    }
+
+    const doctor = await prisma.doctor.findUnique({
+      where: {
+        id: Number(doctorId)
+      }
+    });
+
+    if (!doctor) {
+      return res.status(404).json({
+        message: "Doctor not found"
+      });
+    }
+
+    // Check if doctor already has an appointment at this time
+    const existingAppointment = await prisma.appointment.findFirst({
+      where: {
+        doctorId: Number(doctorId),
+        appointmentDate: date,
+        status: "BOOKED"
+      }
+    });
+
+    if (existingAppointment) {
+      return res.status(409).json({
+        message: "Doctor already has an appointment at this time"
+      });
+    }
+
+    const appointment = await prisma.appointment.create({
+      data: {
+        patientId: req.user.id,
+        doctorId: Number(doctorId),
+        appointmentDate: date
+      }
+    });
+
+    res.status(201).json({
+      message: "Appointment booked successfully",
+      appointment
+    });
+
+  } catch (error) {
+    console.error(error);
+
+    res.status(500).json({
+      message: "Internal server error"
+    });
+  }
+};
+
+
+
+const getMyAppointments = async (req, res) => {
+  try {
+    const appointments = await prisma.appointment.findMany({
+      where: {
+        patientId: req.user.id
+      },
+      include: {
+        doctor: {
+          include: {
+            user: {
+              select: {
+                name: true,
+                email: true
+              }
+            }
+          }
+        }
+      },
+      orderBy: {
+        appointmentDate: "asc"
+      }
+    });
+
+    res.status(200).json({
+      message: "Appointments fetched successfully",
+      appointments
+    });
+
+  } catch (error) {
+    console.error(error);
+
+    res.status(500).json({
+      message: "Internal server error"
+    });
+  }
+};
+
+
+const cancelAppointment = async (req, res) => {
+  try {
+    const appointmentId = Number(req.params.id);
+
+    const appointment = await prisma.appointment.findUnique({
+      where: {
+        id: appointmentId
+      }
+    });
+
+    if (!appointment) {
+      return res.status(404).json({
+        message: "Appointment not found"
+      });
+    }
+
+    // Check appointment belongs to logged-in patient
+    if (appointment.patientId !== req.user.id) {
+      return res.status(403).json({
+        message: "You cannot cancel someone else's appointment"
+      });
+    }
+
+    if (appointment.status === "CANCELLED") {
+      return res.status(400).json({
+        message: "Appointment is already cancelled"
+      });
+    }
+
+    const updatedAppointment = await prisma.appointment.update({
+      where: {
+        id: appointmentId
+      },
+      data: {
+        status: "CANCELLED"
+      }
+    });
+
+    res.status(200).json({
+      message: "Appointment cancelled successfully",
+      appointment: updatedAppointment
+    });
+
+  } catch (error) {
+    console.error(error);
+
+    res.status(500).json({
+      message: "Internal server error"
+    });
+  }
+};
+
+
+const getDoctorAppointments = async (req, res) => {
+  try {
+    // Check doctor profile
+    const doctor = await prisma.doctor.findUnique({
+      where: {
+        userId: req.user.id
+      }
+    });
+
+    if (!doctor) {
+      return res.status(404).json({
+        message: "Doctor profile not found"
+      });
+    }
+
+    // Fetch appointments for this doctor
+    const appointments = await prisma.appointment.findMany({
+      where: {
+        doctorId: doctor.id
+      },
+      include: {
+        patient: {
+          select: {
+            name: true,
+            email: true
+          }
+        }
+      },
+      orderBy: {
+        appointmentDate: "asc"
+      }
+    });
+
+    res.status(200).json({
+      message: "Doctor appointments fetched successfully",
+      appointments
+    });
+
+  } catch (error) {
+    console.error(error);
+
+    res.status(500).json({
+      message: "Internal server error"
+    });
+  }
+};
+
+
+
+const updateAppointmentStatus = async (req, res) => {
+  try {
+    const appointmentId = Number(req.params.id);
+    const { status } = req.body || {};
+
+    const allowedStatuses = ["COMPLETED", "CANCELLED"];
+
+    if (!allowedStatuses.includes(status)) {
+      return res.status(400).json({
+        message: "Invalid appointment status"
+      });
+    }
+
+    const doctor = await prisma.doctor.findUnique({
+      where: {
+        userId: req.user.id
+      }
+    });
+
+    if (!doctor) {
+      return res.status(404).json({
+        message: "Doctor profile not found"
+      });
+    }
+
+    const appointment = await prisma.appointment.findUnique({
+      where: {
+        id: appointmentId
+      }
+    });
+
+    if (!appointment || appointment.doctorId !== doctor.id) {
+      return res.status(404).json({
+        message: "Appointment not found"
+      });
+    }
+
+    if (appointment.status !== "BOOKED") {
+      return res.status(400).json({
+        message: "Only booked appointments can be updated"
+      });
+    }
+
+    const updatedAppointment = await prisma.appointment.update({
+      where: {
+        id: appointmentId
+      },
+      data: {
+        status
+      }
+    });
+
+    res.status(200).json({
+      message: "Appointment status updated successfully",
+      appointment: updatedAppointment
+    });
+
+  } catch (error) {
+    console.error(error);
+
+    res.status(500).json({
+      message: "Internal server error"
+    });
+  }
+};
+
+
+module.exports = {
+  bookAppointment , getMyAppointments , cancelAppointment
+  ,getDoctorAppointments , updateAppointmentStatus
+};

@@ -1,0 +1,131 @@
+const prisma = require("../config/db");
+
+const createDoctorProfile = async (req, res) => {
+  try {
+    const { specialization, experience, consultationFee, bio } = req.body;
+
+    if (!specialization || experience == null || consultationFee == null) {
+      return res.status(400).json({
+        success: false,
+        message: "Specialization, experience and consultation fee are required"
+      });
+    }
+
+    if (req.user.role !== "DOCTOR") {
+      return res.status(403).json({
+        success: false,
+        message: "Only doctors can create doctor profiles"
+      });
+    }
+
+    const existingProfile = await prisma.doctor.findUnique({
+      where: { userId: req.user.id }
+    });
+
+    if (existingProfile) {
+      return res.status(409).json({
+        success: false,
+        message: "Doctor profile already exists"
+      });
+    }
+
+    const doctor = await prisma.doctor.create({
+      data: {
+        userId: req.user.id,
+        specialization,
+        experience: Number(experience),
+        consultationFee: Number(consultationFee),
+        bio
+      }
+    });
+
+    res.status(201).json({
+      success: true,
+      message: "Doctor profile created successfully",
+      doctor
+    });
+  } catch (error) {
+    console.error("Doctor Profile Error:", error.message);
+
+    res.status(500).json({
+      success: false,
+      message: "Internal server error"
+    });
+  }
+};
+
+const getAllDoctors = async (req, res) => {
+  try {
+    const doctors = await prisma.doctor.findMany({
+      include: {
+        user: {
+          select: {
+            name: true,
+            email: true
+          }
+        }
+      }
+    });
+
+    res.status(200).json({
+      success: true,
+      count: doctors.length,
+      doctors
+    });
+  } catch (error) {
+    console.error("Get Doctors Error:", error.message);
+
+    res.status(500).json({
+      success: false,
+      message: "Internal server error"
+    });
+  }
+};
+
+const searchDoctors = async (req, res) => {
+  try {
+    const { specialization } = req.query;
+
+    if (!specialization) {
+      return res.status(400).json({
+        success: false,
+        message: "Specialization is required"
+      });
+    }
+
+    const doctors = await prisma.doctor.findMany({
+      where: {
+        specialization: {
+          contains: specialization,
+          mode: "insensitive"
+        }
+      },
+      include: {
+        user: {
+          select: {
+            name: true,
+            email: true
+          }
+        }
+      }
+    });
+
+    res.status(200).json({
+      success: true,
+      count: doctors.length,
+      doctors
+    });
+  } catch (error) {
+    console.error("Search Doctors Error:", error.message);
+
+    res.status(500).json({
+      success: false,
+      message: "Internal server error"
+    });
+  }
+};
+module.exports = {
+  createDoctorProfile,
+  getAllDoctors , searchDoctors
+};
+

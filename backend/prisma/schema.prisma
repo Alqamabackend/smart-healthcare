@@ -41,4 +41,6 @@ model Appointment {
 
   patient User   @relation("PatientAppointments", fields: [patientId], references: [id])
   doctor  Doctor @relation(fields: [doctorId], references: [id])
+  patientSymptoms String? @db.Text
+  aiSummary       String? @db.Text
 }

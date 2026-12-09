@@ -1,23 +1,40 @@
 
 const prisma = require("../config/db");
+const { summarizeSymptoms } = require("../services/aiService");
 
 // Book Appointment
 
+
 const bookAppointment = async (req, res) => {
   try {
-    const { doctorId, appointmentDate } = req.body;
+    const { doctorId, appointmentDate, symptoms } = req.body;
 
     if (!doctorId || !appointmentDate) {
       return res.status(400).json({
         message: "Doctor ID and appointment date are required"
       });
     }
-    // Only patients can book appointments
+
     if (req.user.role !== "PATIENT") {
-    return res.status(403).json({
+      return res.status(403).json({
         message: "Only patients can book appointments"
-    });
+      });
     }
+
+    // Validate symptoms if provided
+    if (symptoms !== undefined &&
+        (typeof symptoms !== "string" || !symptoms.trim())) {
+      return res.status(400).json({
+        message: "Symptoms must be a non-empty string"
+      });
+    }
+
+    if (symptoms && symptoms.length > 3000) {
+      return res.status(400).json({
+        message: "Symptoms text must be under 3000 characters"
+      });
+    }
+
     const date = new Date(appointmentDate);
 
     if (isNaN(date.getTime()) || date <= new Date()) {
@@ -26,7 +43,6 @@ const bookAppointment = async (req, res) => {
       });
     }
 
-    // Validate appointment day
     const day = date.getDay();
 
     if (day === 0) {
@@ -35,7 +51,6 @@ const bookAppointment = async (req, res) => {
       });
     }
 
-    // Validate doctor working hours (9 AM to 5 PM)
     const hour = date.getHours();
     const minute = date.getMinutes();
 
@@ -45,7 +60,6 @@ const bookAppointment = async (req, res) => {
       });
     }
 
-    // Allow only 30-minute slots
     if (minute !== 0 && minute !== 30) {
       return res.status(400).json({
         message: "Appointments are available only in 30-minute slots"
@@ -70,7 +84,6 @@ const bookAppointment = async (req, res) => {
       });
     }
 
-    // Check if doctor already has an appointment at this time
     const existingAppointment = await prisma.appointment.findFirst({
       where: {
         doctorId: Number(doctorId),
@@ -85,11 +98,24 @@ const bookAppointment = async (req, res) => {
       });
     }
 
+    // Generate AI summary if symptoms are provided
+    let aiSummary = null;
+    let patientSymptoms = null;
+
+    if (symptoms) {
+      patientSymptoms = symptoms.trim();
+
+      aiSummary = await summarizeSymptoms(patientSymptoms);
+    }
+
+    // Save appointment with symptoms and AI summary
     const appointment = await prisma.appointment.create({
       data: {
         patientId: req.user.id,
         doctorId: Number(doctorId),
-        appointmentDate: date
+        appointmentDate: date,
+        patientSymptoms,
+        aiSummary
       }
     });
 
@@ -200,8 +226,15 @@ const cancelAppointment = async (req, res) => {
 };
 
 
+
 const getDoctorAppointments = async (req, res) => {
   try {
+      if (req.user.role !== "DOCTOR") {
+    return res.status(403).json({
+      success: false,
+      message: "Only doctors can access doctor appointments"
+    });
+  }
     // Check doctor profile
     const doctor = await prisma.doctor.findUnique({
       where: {
@@ -234,6 +267,7 @@ const getDoctorAppointments = async (req, res) => {
     });
 
     res.status(200).json({
+      success: true,
       message: "Doctor appointments fetched successfully",
       appointments
     });
@@ -242,6 +276,7 @@ const getDoctorAppointments = async (req, res) => {
     console.error(error);
 
     res.status(500).json({
+      success: false,
       message: "Internal server error"
     });
   }

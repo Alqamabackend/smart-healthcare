@@ -711,7 +711,9 @@ export const AppointmentScalarFieldEnum = {
   doctorId: 'doctorId',
   appointmentDate: 'appointmentDate',
   status: 'status',
-  createdAt: 'createdAt'
+  createdAt: 'createdAt',
+  patientSymptoms: 'patientSymptoms',
+  aiSummary: 'aiSummary'
 } as const
 
 export type AppointmentScalarFieldEnum = (typeof AppointmentScalarFieldEnum)[keyof typeof AppointmentScalarFieldEnum]

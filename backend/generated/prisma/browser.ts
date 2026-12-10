@@ -37,3 +37,8 @@ export type Appointment = Prisma.AppointmentModel
  * 
  */
 export type Notification = Prisma.NotificationModel
+/**
+ * Model ChatMessage
+ * 
+ */
+export type ChatMessage = Prisma.ChatMessageModel

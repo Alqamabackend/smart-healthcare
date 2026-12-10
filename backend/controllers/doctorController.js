@@ -2,14 +2,53 @@ const prisma = require("../config/db");
 
 const createDoctorProfile = async (req, res) => {
   try {
-    const { specialization, experience, consultationFee, bio } = req.body;
+    const { specialization, experience, consultationFee, bio } = req.body || {};
 
-    if (!specialization || experience == null || consultationFee == null) {
-      return res.status(400).json({
-        success: false,
-        message: "Specialization, experience and consultation fee are required"
-      });
-    }
+    
+if (
+  typeof specialization !== "string" ||
+  !specialization.trim() ||
+  specialization.trim().length > 100
+) {
+  return res.status(400).json({
+    success: false,
+    message: "Specialization must be a valid string under 100 characters"
+  });
+}
+
+const experienceNumber = Number(experience);
+const feeNumber = Number(consultationFee);
+
+if (
+  experience === "" ||
+  !Number.isInteger(experienceNumber) ||
+  experienceNumber < 0 ||
+  experienceNumber > 60
+) {
+  return res.status(400).json({
+    success: false,
+    message: "Experience must be a valid number between 0 and 60"
+  });
+}
+
+if (
+  consultationFee === "" ||
+  !Number.isFinite(feeNumber) ||
+  feeNumber < 0 ||
+  feeNumber > 1000000
+) {
+  return res.status(400).json({
+    success: false,
+    message: "Consultation fee must be between 0 and 1000000"
+  });
+}
+
+if (bio && (typeof bio !== "string" || bio.length > 1000)) {
+  return res.status(400).json({
+    success: false,
+    message: "Bio must be a string under 1000 characters"
+  });
+}
 
     if (req.user.role !== "DOCTOR") {
       return res.status(403).json({
@@ -30,14 +69,14 @@ const createDoctorProfile = async (req, res) => {
     }
 
     const doctor = await prisma.doctor.create({
-      data: {
-        userId: req.user.id,
-        specialization,
-        experience: Number(experience),
-        consultationFee: Number(consultationFee),
-        bio
-      }
-    });
+  data: {
+    userId: req.user.id,
+    specialization: specialization.trim(),
+    experience: experienceNumber,
+    consultationFee: feeNumber,
+    bio: bio?.trim() || null
+  }
+});
 
     res.status(201).json({
       success: true,

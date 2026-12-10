@@ -3,6 +3,10 @@ const { Worker } = require("bullmq");
 const redisConnection = require("../config/redis");
 const prisma = require("../config/db");
 
+const {
+  sendAppointmentConfirmationEmail
+} = require("../services/emailService");
+
 const notificationWorker = new Worker(
   "notificationQueue",
   async (job) => {
@@ -21,33 +25,68 @@ const notificationWorker = new Worker(
       throw new Error("Invalid notification job data");
     }
 
-    if (job.name === "appointment-booked") {
-      console.log("New Appointment Booking Notification");
-    } else if (job.name === "appointment-cancelled") {
-      console.log("Appointment Cancellation Notification");
-    } else {
+    if (
+      job.name !== "appointment-booked" &&
+      job.name !== "appointment-cancelled"
+    ) {
       throw new Error("Unknown notification job type");
     }
 
-    console.log("Appointment ID:", appointmentId);
-    console.log("Patient ID:", patientId);
-    console.log("Doctor ID:", doctorId);
-    console.log("Appointment Date:", appointmentDate);
-    console.log("Message:", message);
-    // throw new Error("Temporary notification failure test");
-        await prisma.notification.create({
-        data: {
-            appointmentId,
-            patientId,
-            doctorId,
-            type: job.name,
-            message,
-            status: "COMPLETED",
-            processedAt: new Date()
+    const appointment = await prisma.appointment.findUnique({
+      where: {
+        id: Number(appointmentId)
+      },
+      include: {
+        patient: true,
+        doctor: {
+          include: {
+            user: true
+          }
         }
-        });
+      }
+    });
 
-        console.log("Notification History Saved to Database!");
+    if (!appointment) {
+      throw new Error("Appointment not found");
+    }
+
+    // Prevent duplicate notification processing
+    const existingNotification = await prisma.notification.findFirst({
+      where: {
+        appointmentId: Number(appointmentId),
+        type: job.name
+      }
+    });
+
+    if (existingNotification) {
+      console.log("Duplicate Notification Detected. Skipping Job:", job.id);
+      return;
+    }
+
+    if (job.name === "appointment-booked") {
+      console.log("Sending Appointment Confirmation Email");
+
+      await sendAppointmentConfirmationEmail({
+        patientEmail: appointment.patient.email,
+        patientName: appointment.patient.name,
+        doctorName: appointment.doctor.user.name,
+        appointmentDate: appointmentDate
+      });
+    }
+
+    await prisma.notification.create({
+      data: {
+        appointmentId: Number(appointmentId),
+        patientId: Number(patientId),
+        doctorId: Number(doctorId),
+        type: job.name,
+        message,
+        status: "COMPLETED",
+        processedAt: new Date()
+      }
+    });
+
+    console.log("Notification History Saved to Database!");
     console.log("Notification Processed Successfully!");
   },
   {

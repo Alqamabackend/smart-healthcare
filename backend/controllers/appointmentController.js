@@ -23,8 +23,10 @@ const bookAppointment = async (req, res) => {
     }
 
     // Validate symptoms if provided
-    if (symptoms !== undefined &&
-        (typeof symptoms !== "string" || !symptoms.trim())) {
+    if (
+      symptoms !== undefined &&
+      (typeof symptoms !== "string" || !symptoms.trim())
+    ) {
       return res.status(400).json({
         message: "Symptoms must be a non-empty string"
       });
@@ -105,7 +107,6 @@ const bookAppointment = async (req, res) => {
 
     if (symptoms) {
       patientSymptoms = symptoms.trim();
-
       aiSummary = await summarizeSymptoms(patientSymptoms);
     }
 
@@ -119,9 +120,9 @@ const bookAppointment = async (req, res) => {
         aiSummary
       }
     });
-    // Add background notification job
+
+    // Add background notification job with duplicate prevention
     try {
-      
       await notificationQueue.add(
         "appointment-booked",
         {
@@ -132,6 +133,7 @@ const bookAppointment = async (req, res) => {
           message: "Your appointment has been booked successfully."
         },
         {
+          jobId: `appointment-booked-${appointment.id}`,
           attempts: 3,
           backoff: {
             type: "exponential",
@@ -142,11 +144,11 @@ const bookAppointment = async (req, res) => {
         }
       );
 
-
       console.log("Notification job added to queue");
     } catch (queueError) {
       console.error("Notification queue failed:", queueError.message);
     }
+
     // Send real-time appointment event to doctor
     const io = req.app.get("io");
 
@@ -158,21 +160,30 @@ const bookAppointment = async (req, res) => {
       message: "A new appointment has been booked"
     });
 
-console.log("Real-time appointment event sent to doctor");
+    console.log("Real-time appointment event sent to doctor");
+
     res.status(201).json({
       message: "Appointment booked successfully",
       appointment
     });
 
   } catch (error) {
-    console.error(error);
+  console.error("Book Appointment Error:", error.message);
 
-    res.status(500).json({
-      message: "Internal server error"
+  // PostgreSQL unique constraint violation
+  if (error.code === "P2002" || error.code === "23505") {
+    return res.status(409).json({
+      success: false,
+      message: "Doctor already has an appointment at this time"
     });
   }
-};
 
+  return res.status(500).json({
+    success: false,
+    message: "Internal server error"
+  });
+}
+}
 
 
 const getMyAppointments = async (req, res) => {
@@ -355,8 +366,19 @@ const getDoctorAppointments = async (req, res) => {
 const updateAppointmentStatus = async (req, res) => {
   try {
     const appointmentId = Number(req.params.id);
+    if (req.user.role !== "DOCTOR") {
+  return res.status(403).json({
+    success: false,
+    message: "Only doctors can update appointment status"
+  });
+}
     const { status } = req.body || {};
-
+    if (req.user.role !== "DOCTOR") {
+  return res.status(403).json({
+    success: false,
+    message: "Only doctors can update appointment status"
+  });
+}
     const allowedStatuses = ["COMPLETED", "CANCELLED"];
 
     if (!allowedStatuses.includes(status)) {

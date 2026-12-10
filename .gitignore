@@ -1,2 +1,40 @@
-node_modules
+node_modules/
 .env
+.env.*
+!.env.example
+
+dist/
+coverage/
+
+
+# Dependencies
+node_modules/
+
+# Environment variables / secrets
+.env
+.env.*
+!.env.example
+
+# Build files
+dist/
+build/
+
+# Logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+pnpm-debug.log*
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Editor files
+.vscode/
+.idea/
+
+# Temporary files
+*.tmp
+
+# Prisma generated client (only if generated locally)
+# generated/prisma/

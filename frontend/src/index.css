@@ -1,0 +1,224 @@
+
+@import "tailwindcss";
+
+/* Enable class-based dark mode in Tailwind v4 */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* ================================
+   BASE THEME
+================================ */
+
+:root {
+  font-family: "Inter", sans-serif;
+  color: #0f172a;
+  background: #f8fafc;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+
+  --page-bg: #f7f9fc;
+  --surface-bg: #ffffff;
+  --sidebar-bg: #ffffff;
+  --header-bg: rgba(255, 255, 255, 0.92);
+  --border-color: #e2e8f0;
+  --primary-text: #0f172a;
+  --secondary-text: #64748b;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  min-width: 320px;
+  min-height: 100vh;
+  background: var(--page-bg);
+  color: var(--primary-text);
+  transition: background-color 0.3s ease, color 0.3s ease;
+}
+
+button,
+input,
+textarea,
+select {
+  font: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+a {
+  text-decoration: none;
+  color: inherit;
+}
+
+/* ================================
+   LIGHT THEME
+================================ */
+
+body {
+  background: #f7f9fc;
+}
+
+aside {
+  background-color: #ffffff;
+  border-color: #e2e8f0;
+}
+
+header {
+  background-color: rgba(255, 255, 255, 0.92);
+  border-color: #e2e8f0;
+}
+
+/* ================================
+   PREMIUM DARK THEME
+================================ */
+
+.dark {
+  color-scheme: dark;
+
+  --page-bg: #0b1120;
+  --surface-bg: #111c30;
+  --sidebar-bg: #111827;
+  --header-bg: rgba(15, 23, 42, 0.94);
+  --border-color: #263449;
+  --primary-text: #e2e8f0;
+  --secondary-text: #94a3b8;
+}
+
+.dark body {
+  background: var(--page-bg);
+  color: var(--primary-text);
+}
+
+/* Sidebar */
+
+.dark aside {
+  background-color: var(--sidebar-bg);
+  border-color: var(--border-color);
+}
+
+.dark aside h1 {
+  color: #f1f5f9;
+}
+
+/* Header */
+
+.dark header {
+  background-color: var(--header-bg);
+  border-color: var(--border-color);
+  color: #f1f5f9;
+}
+
+/* Main Dashboard */
+
+.dark main {
+  background-color: var(--page-bg);
+  color: var(--primary-text);
+}
+
+/* Cards */
+
+.dark main .bg-white {
+  background-color: var(--surface-bg);
+  border-color: var(--border-color);
+  color: var(--primary-text);
+}
+
+/* Borders */
+
+.dark .border-slate-100,
+.dark .border-slate-200 {
+  border-color: var(--border-color);
+}
+
+/* Text Colors */
+
+.dark .text-slate-800 {
+  color: #e2e8f0;
+}
+
+.dark .text-slate-700 {
+  color: #cbd5e1;
+}
+
+.dark .text-slate-500 {
+  color: #a8b5c8;
+}
+
+.dark .text-slate-400 {
+  color: #94a3b8;
+}
+
+/* Sidebar Active Menu */
+
+.dark aside .bg-teal-50 {
+  background-color: rgba(13, 148, 136, 0.18);
+  color: #5eead4;
+}
+
+/* Sidebar Health Card */
+
+.dark aside .bg-teal-50 p {
+  color: #ccfbf1;
+}
+
+.dark aside .text-teal-600 {
+  color: #5eead4;
+}
+
+/* Sidebar Hover */
+
+.dark .hover\:bg-slate-50:hover {
+  background-color: #1e293b;
+}
+
+/* AI Assistant */
+
+.dark main .bg-slate-50 {
+  background-color: #0b1120;
+  color: #e2e8f0;
+}
+
+.dark main input,
+.dark main textarea {
+  background-color: #111c30;
+  color: #e2e8f0;
+  border-color: #263449;
+}
+
+.dark main input::placeholder,
+.dark main textarea::placeholder {
+  color: #94a3b8;
+}
+
+/* Hero Gradient */
+
+.dark main .bg-gradient-to-r {
+  background: linear-gradient(
+    115deg,
+    #115e59,
+    #0f766e,
+    #0e7490
+  );
+}
+
+/* Theme Transition */
+
+aside,
+header,
+main,
+main section,
+main button,
+main div {
+  transition: background-color 0.25s ease,
+    color 0.25s ease,
+    border-color 0.25s ease;
+}

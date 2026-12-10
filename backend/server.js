@@ -102,6 +102,25 @@ app.get("/test-db", async (req, res) => {
 });
 
 // Start server
+// 404 Route Handler
+app.use((req, res) => {
+    res.status(404).json({
+        success: false,
+        message: "Route not found"
+    });
+});
+
+// Global Error Handler
+app.use((err, req, res, next) => {
+    console.error("Global Error:", err.message);
+
+    res.status(err.status || 500).json({
+        success: false,
+        message: err.status ? err.message : "Internal Server Error"
+    });
+});
+
+// Start server
 const PORT = process.env.PORT || 5000;
 
 httpServer.listen(PORT, () => {

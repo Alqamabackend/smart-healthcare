@@ -16,6 +16,7 @@ model User {
   createdAt    DateTime      @default(now())
   doctor       Doctor?
   appointments Appointment[] @relation("PatientAppointments")
+  chatMessages ChatMessage[]
 }
 
 model Doctor {
@@ -59,4 +60,16 @@ model Notification {
   processedAt     DateTime?
 
   appointment Appointment @relation(fields: [appointmentId], references: [id])
+}
+
+model ChatMessage {
+  id        Int      @id @default(autoincrement())
+  userId    Int
+  role      String
+  content   String
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, createdAt])
 }

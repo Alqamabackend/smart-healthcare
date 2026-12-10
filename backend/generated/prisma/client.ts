@@ -56,3 +56,8 @@ export type Doctor = Prisma.DoctorModel
  * 
  */
 export type Appointment = Prisma.AppointmentModel
+/**
+ * Model Notification
+ * 
+ */
+export type Notification = Prisma.NotificationModel

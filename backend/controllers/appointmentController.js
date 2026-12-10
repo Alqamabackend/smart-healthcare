@@ -1,6 +1,7 @@
 
 const prisma = require("../config/db");
 const { summarizeSymptoms } = require("../services/aiService");
+const notificationQueue = require("../queues/notificationQueue");
 
 // Book Appointment
 
@@ -118,7 +119,46 @@ const bookAppointment = async (req, res) => {
         aiSummary
       }
     });
+    // Add background notification job
+    try {
+      
+      await notificationQueue.add(
+        "appointment-booked",
+        {
+          appointmentId: appointment.id,
+          patientId: req.user.id,
+          doctorId: Number(doctorId),
+          appointmentDate: date.toISOString(),
+          message: "Your appointment has been booked successfully."
+        },
+        {
+          attempts: 3,
+          backoff: {
+            type: "exponential",
+            delay: 2000
+          },
+          removeOnComplete: true,
+          removeOnFail: false
+        }
+      );
 
+
+      console.log("Notification job added to queue");
+    } catch (queueError) {
+      console.error("Notification queue failed:", queueError.message);
+    }
+    // Send real-time appointment event to doctor
+    const io = req.app.get("io");
+
+    io.to(`doctor-${doctor.userId}`).emit("new-appointment", {
+      appointmentId: appointment.id,
+      doctorId: doctor.id,
+      patientId: req.user.id,
+      appointmentDate: date.toISOString(),
+      message: "A new appointment has been booked"
+    });
+
+console.log("Real-time appointment event sent to doctor");
     res.status(201).json({
       message: "Appointment booked successfully",
       appointment
@@ -203,6 +243,7 @@ const cancelAppointment = async (req, res) => {
     }
 
     const updatedAppointment = await prisma.appointment.update({
+      
       where: {
         id: appointmentId
       },
@@ -210,6 +251,32 @@ const cancelAppointment = async (req, res) => {
         status: "CANCELLED"
       }
     });
+
+    try {
+      await notificationQueue.add(
+        "appointment-cancelled",
+        {
+          appointmentId: updatedAppointment.id,
+          patientId: req.user.id,
+          doctorId: updatedAppointment.doctorId,
+          appointmentDate: updatedAppointment.appointmentDate.toISOString(),
+          message: "Your appointment has been cancelled successfully."
+        },
+        {
+          attempts: 3,
+          backoff: {
+            type: "exponential",
+            delay: 2000
+          },
+          removeOnComplete: true,
+          removeOnFail: false
+        }
+      );
+
+      console.log("Cancellation notification job added");
+    } catch (queueError) {
+      console.error("Cancellation queue failed:", queueError.message);
+    }
 
     res.status(200).json({
       message: "Appointment cancelled successfully",
@@ -284,6 +351,7 @@ const getDoctorAppointments = async (req, res) => {
 
 
 
+
 const updateAppointmentStatus = async (req, res) => {
   try {
     const appointmentId = Number(req.params.id);
@@ -336,6 +404,22 @@ const updateAppointmentStatus = async (req, res) => {
       }
     });
 
+    // Send real-time status update to patient
+    const io = req.app.get("io");
+
+    io.to(`patient-${appointment.patientId}`).emit(
+      "appointment-status-updated",
+      {
+        appointmentId: updatedAppointment.id,
+        patientId: appointment.patientId,
+        doctorId: doctor.id,
+        status: updatedAppointment.status,
+        message: `Your appointment status has been updated to ${status}`
+      }
+    );
+
+    console.log("Real-time appointment status event sent to patient");
+
     res.status(200).json({
       message: "Appointment status updated successfully",
       appointment: updatedAppointment
@@ -349,6 +433,7 @@ const updateAppointmentStatus = async (req, res) => {
     });
   }
 };
+
 
 
 module.exports = {

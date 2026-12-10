@@ -11,4 +11,5 @@
 export type * from './models/User.ts'
 export type * from './models/Doctor.ts'
 export type * from './models/Appointment.ts'
+export type * from './models/Notification.ts'
 export type * from './commonInputTypes.ts'

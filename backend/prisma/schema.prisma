@@ -43,4 +43,20 @@ model Appointment {
   doctor  Doctor @relation(fields: [doctorId], references: [id])
   patientSymptoms String? @db.Text
   aiSummary       String? @db.Text
+  notifications Notification[]
+}
+
+
+model Notification {
+  id              Int      @id @default(autoincrement())
+  appointmentId   Int
+  patientId       Int
+  doctorId        Int
+  type            String
+  message         String
+  status          String   @default("PENDING")
+  createdAt       DateTime @default(now())
+  processedAt     DateTime?
+
+  appointment Appointment @relation(fields: [appointmentId], references: [id])
 }

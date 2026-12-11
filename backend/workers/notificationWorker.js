@@ -4,7 +4,8 @@ const redisConnection = require("../config/redis");
 const prisma = require("../config/db");
 
 const {
-  sendAppointmentConfirmationEmail
+  sendAppointmentConfirmationEmail,
+  sendAppointmentCancellationEmail
 } = require("../services/emailService");
 
 const notificationWorker = new Worker(
@@ -63,17 +64,28 @@ const notificationWorker = new Worker(
       return;
     }
 
+    const emailData = {
+      patientEmail: appointment.patient.email,
+      patientName: appointment.patient.name,
+      doctorName: appointment.doctor.user.name,
+      appointmentDate: appointmentDate || appointment.appointmentDate
+    };
+
+    // Booking Confirmation Email
     if (job.name === "appointment-booked") {
       console.log("Sending Appointment Confirmation Email");
 
-      await sendAppointmentConfirmationEmail({
-        patientEmail: appointment.patient.email,
-        patientName: appointment.patient.name,
-        doctorName: appointment.doctor.user.name,
-        appointmentDate: appointmentDate
-      });
+      await sendAppointmentConfirmationEmail(emailData);
     }
 
+    // Cancellation Confirmation Email
+    if (job.name === "appointment-cancelled") {
+      console.log("Sending Appointment Cancellation Email");
+
+      await sendAppointmentCancellationEmail(emailData);
+    }
+
+    // Save notification history
     await prisma.notification.create({
       data: {
         appointmentId: Number(appointmentId),

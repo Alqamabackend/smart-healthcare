@@ -55,7 +55,8 @@ export const ModelName = {
   Doctor: 'Doctor',
   Appointment: 'Appointment',
   Notification: 'Notification',
-  ChatMessage: 'ChatMessage'
+  ChatMessage: 'ChatMessage',
+  KnowledgeBase: 'KnowledgeBase'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -93,6 +94,7 @@ export const DoctorScalarFieldEnum = {
   experience: 'experience',
   consultationFee: 'consultationFee',
   bio: 'bio',
+  isActive: 'isActive',
   createdAt: 'createdAt'
 } as const
 
@@ -106,8 +108,8 @@ export const AppointmentScalarFieldEnum = {
   appointmentDate: 'appointmentDate',
   status: 'status',
   createdAt: 'createdAt',
-  patientSymptoms: 'patientSymptoms',
-  aiSummary: 'aiSummary'
+  aiSummary: 'aiSummary',
+  patientSymptoms: 'patientSymptoms'
 } as const
 
 export type AppointmentScalarFieldEnum = (typeof AppointmentScalarFieldEnum)[keyof typeof AppointmentScalarFieldEnum]
@@ -137,6 +139,16 @@ export const ChatMessageScalarFieldEnum = {
 } as const
 
 export type ChatMessageScalarFieldEnum = (typeof ChatMessageScalarFieldEnum)[keyof typeof ChatMessageScalarFieldEnum]
+
+
+export const KnowledgeBaseScalarFieldEnum = {
+  id: 'id',
+  title: 'title',
+  content: 'content',
+  created_at: 'created_at'
+} as const
+
+export type KnowledgeBaseScalarFieldEnum = (typeof KnowledgeBaseScalarFieldEnum)[keyof typeof KnowledgeBaseScalarFieldEnum]
 
 
 export const SortOrder = {

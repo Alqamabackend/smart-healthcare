@@ -4,8 +4,6 @@ const { summarizeSymptoms } = require("../services/aiService");
 const notificationQueue = require("../queues/notificationQueue");
 
 // Book Appointment
-
-
 const bookAppointment = async (req, res) => {
   try {
     const { doctorId, appointmentDate, symptoms } = req.body;
@@ -22,7 +20,6 @@ const bookAppointment = async (req, res) => {
       });
     }
 
-    // Validate symptoms if provided
     if (
       symptoms !== undefined &&
       (typeof symptoms !== "string" || !symptoms.trim())
@@ -84,6 +81,14 @@ const bookAppointment = async (req, res) => {
     if (!doctor) {
       return res.status(404).json({
         message: "Doctor not found"
+      });
+    }
+
+    // Prevent new bookings for deactivated doctors
+    if (!doctor.isActive) {
+      return res.status(403).json({
+        success: false,
+        message: "This doctor is currently unavailable for new appointments"
       });
     }
 
@@ -162,30 +167,30 @@ const bookAppointment = async (req, res) => {
 
     console.log("Real-time appointment event sent to doctor");
 
-    res.status(201).json({
+    return res.status(201).json({
       message: "Appointment booked successfully",
       appointment
     });
 
   } catch (error) {
-  console.error("Book Appointment Error:", error.message);
+    console.error("Book Appointment Error:", error.message);
 
-  // PostgreSQL unique constraint violation
-  if (error.code === "P2002" || error.code === "23505") {
-    return res.status(409).json({
+    // PostgreSQL unique constraint violation
+    if (error.code === "P2002" || error.code === "23505") {
+      return res.status(409).json({
+        success: false,
+        message: "Doctor already has an appointment at this time"
+      });
+    }
+
+    return res.status(500).json({
       success: false,
-      message: "Doctor already has an appointment at this time"
+      message: "Internal server error"
     });
   }
+};
 
-  return res.status(500).json({
-    success: false,
-    message: "Internal server error"
-  });
-}
-}
-
-
+// Get Patient Appointments
 const getMyAppointments = async (req, res) => {
   try {
     const appointments = await prisma.appointment.findMany({
@@ -209,7 +214,7 @@ const getMyAppointments = async (req, res) => {
       }
     });
 
-    res.status(200).json({
+    return res.status(200).json({
       message: "Appointments fetched successfully",
       appointments
     });
@@ -217,13 +222,13 @@ const getMyAppointments = async (req, res) => {
   } catch (error) {
     console.error(error);
 
-    res.status(500).json({
+    return res.status(500).json({
       message: "Internal server error"
     });
   }
 };
 
-
+// Cancel Patient Appointment
 const cancelAppointment = async (req, res) => {
   try {
     const appointmentId = Number(req.params.id);
@@ -240,7 +245,6 @@ const cancelAppointment = async (req, res) => {
       });
     }
 
-    // Check appointment belongs to logged-in patient
     if (appointment.patientId !== req.user.id) {
       return res.status(403).json({
         message: "You cannot cancel someone else's appointment"
@@ -254,7 +258,6 @@ const cancelAppointment = async (req, res) => {
     }
 
     const updatedAppointment = await prisma.appointment.update({
-      
       where: {
         id: appointmentId
       },
@@ -288,8 +291,27 @@ const cancelAppointment = async (req, res) => {
     } catch (queueError) {
       console.error("Cancellation queue failed:", queueError.message);
     }
+      // Send real-time cancellation event to doctor
+const io = req.app.get("io");
 
-    res.status(200).json({
+const doctor = await prisma.doctor.findUnique({
+  where: {
+    id: updatedAppointment.doctorId
+  }
+});
+
+if (doctor) {
+  io.to(`doctor-${doctor.userId}`).emit("appointment-cancelled", {
+    appointmentId: updatedAppointment.id,
+    patientId: req.user.id,
+    doctorId: doctor.id,
+    status: updatedAppointment.status,
+    message: "A patient has cancelled their appointment"
+  });
+
+  console.log("Real-time cancellation event sent to doctor");
+}
+    return res.status(200).json({
       message: "Appointment cancelled successfully",
       appointment: updatedAppointment
     });
@@ -297,23 +319,22 @@ const cancelAppointment = async (req, res) => {
   } catch (error) {
     console.error(error);
 
-    res.status(500).json({
+    return res.status(500).json({
       message: "Internal server error"
     });
   }
 };
 
-
-
+// Get Doctor Appointments
 const getDoctorAppointments = async (req, res) => {
   try {
-      if (req.user.role !== "DOCTOR") {
-    return res.status(403).json({
-      success: false,
-      message: "Only doctors can access doctor appointments"
-    });
-  }
-    // Check doctor profile
+    if (req.user.role !== "DOCTOR") {
+      return res.status(403).json({
+        success: false,
+        message: "Only doctors can access doctor appointments"
+      });
+    }
+
     const doctor = await prisma.doctor.findUnique({
       where: {
         userId: req.user.id
@@ -326,7 +347,6 @@ const getDoctorAppointments = async (req, res) => {
       });
     }
 
-    // Fetch appointments for this doctor
     const appointments = await prisma.appointment.findMany({
       where: {
         doctorId: doctor.id
@@ -344,7 +364,7 @@ const getDoctorAppointments = async (req, res) => {
       }
     });
 
-    res.status(200).json({
+    return res.status(200).json({
       success: true,
       message: "Doctor appointments fetched successfully",
       appointments
@@ -353,32 +373,26 @@ const getDoctorAppointments = async (req, res) => {
   } catch (error) {
     console.error(error);
 
-    res.status(500).json({
+    return res.status(500).json({
       success: false,
       message: "Internal server error"
     });
   }
 };
 
-
-
-
+// Update Doctor Appointment Status
 const updateAppointmentStatus = async (req, res) => {
   try {
     const appointmentId = Number(req.params.id);
+
     if (req.user.role !== "DOCTOR") {
-  return res.status(403).json({
-    success: false,
-    message: "Only doctors can update appointment status"
-  });
-}
+      return res.status(403).json({
+        success: false,
+        message: "Only doctors can update appointment status"
+      });
+    }
+
     const { status } = req.body || {};
-    if (req.user.role !== "DOCTOR") {
-  return res.status(403).json({
-    success: false,
-    message: "Only doctors can update appointment status"
-  });
-}
     const allowedStatuses = ["COMPLETED", "CANCELLED"];
 
     if (!allowedStatuses.includes(status)) {
@@ -442,7 +456,7 @@ const updateAppointmentStatus = async (req, res) => {
 
     console.log("Real-time appointment status event sent to patient");
 
-    res.status(200).json({
+    return res.status(200).json({
       message: "Appointment status updated successfully",
       appointment: updatedAppointment
     });
@@ -450,15 +464,16 @@ const updateAppointmentStatus = async (req, res) => {
   } catch (error) {
     console.error(error);
 
-    res.status(500).json({
+    return res.status(500).json({
       message: "Internal server error"
     });
   }
 };
 
-
-
 module.exports = {
-  bookAppointment , getMyAppointments , cancelAppointment
-  ,getDoctorAppointments , updateAppointmentStatus
+  bookAppointment,
+  getMyAppointments,
+  cancelAppointment,
+  getDoctorAppointments,
+  updateAppointmentStatus
 };

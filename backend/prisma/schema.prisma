@@ -1,6 +1,7 @@
 generator client {
-  provider = "prisma-client"
-  output   = "../generated/prisma"
+  provider        = "prisma-client"
+  output          = "../generated/prisma"
+  previewFeatures = ["partialIndexes"]
 }
 
 datasource db {
@@ -14,52 +15,51 @@ model User {
   password     String
   role         String        @default("PATIENT")
   createdAt    DateTime      @default(now())
-  doctor       Doctor?
   appointments Appointment[] @relation("PatientAppointments")
   chatMessages ChatMessage[]
+  doctor       Doctor?
 }
 
 model Doctor {
-  id              Int      @id @default(autoincrement())
-  userId          Int      @unique
-  specialization  String
+  id              Int           @id @default(autoincrement())
+  userId          Int           @unique
+  specialization   String
   experience      Int
   consultationFee Float
   bio             String?
-  createdAt       DateTime @default(now())
-
-  user         User          @relation(fields: [userId], references: [id])
-  appointments Appointment[]
+  isActive        Boolean       @default(true)
+  createdAt       DateTime      @default(now())
+  appointments    Appointment[]
+  user            User          @relation(fields: [userId], references: [id])
 }
 
 model Appointment {
-  id              Int      @id @default(autoincrement())
+  id              Int            @id @default(autoincrement())
   patientId       Int
   doctorId        Int
   appointmentDate DateTime
-  status          String   @default("BOOKED")
-  createdAt       DateTime @default(now())
+  status          String         @default("BOOKED")
+  createdAt       DateTime       @default(now())
+  aiSummary       String?
+  patientSymptoms String?
+  doctor          Doctor         @relation(fields: [doctorId], references: [id])
+  patient         User           @relation("PatientAppointments", fields: [patientId], references: [id])
+  notifications   Notification[]
 
-  patient User   @relation("PatientAppointments", fields: [patientId], references: [id])
-  doctor  Doctor @relation(fields: [doctorId], references: [id])
-  patientSymptoms String? @db.Text
-  aiSummary       String? @db.Text
-  notifications Notification[]
+  @@unique([doctorId, appointmentDate], map: "unique_booked_doctor_slot", where: raw("(status = 'BOOKED'::text)"))
 }
 
-
 model Notification {
-  id              Int      @id @default(autoincrement())
-  appointmentId   Int
-  patientId       Int
-  doctorId        Int
-  type            String
-  message         String
-  status          String   @default("PENDING")
-  createdAt       DateTime @default(now())
-  processedAt     DateTime?
-
-  appointment Appointment @relation(fields: [appointmentId], references: [id])
+  id            Int         @id @default(autoincrement())
+  appointmentId Int
+  patientId     Int
+  doctorId      Int
+  type          String
+  message       String
+  status        String      @default("PENDING")
+  createdAt     DateTime    @default(now())
+  processedAt   DateTime?
+  appointment   Appointment @relation(fields: [appointmentId], references: [id])
 }
 
 model ChatMessage {
@@ -68,8 +68,15 @@ model ChatMessage {
   role      String
   content   String
   createdAt DateTime @default(now())
-
-  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([userId, createdAt])
+}
+
+model KnowledgeBase {
+  id         Int                    @id @default(autoincrement())
+  title      String
+  content    String
+  embedding  Unsupported("vector")?
+  created_at DateTime?              @default(now()) @db.Timestamp(6)
 }

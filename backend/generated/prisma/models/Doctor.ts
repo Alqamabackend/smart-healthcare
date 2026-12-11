@@ -47,6 +47,7 @@ export type DoctorMinAggregateOutputType = {
   experience: number | null
   consultationFee: number | null
   bio: string | null
+  isActive: boolean | null
   createdAt: Date | null
 }
 
@@ -57,6 +58,7 @@ export type DoctorMaxAggregateOutputType = {
   experience: number | null
   consultationFee: number | null
   bio: string | null
+  isActive: boolean | null
   createdAt: Date | null
 }
 
@@ -67,6 +69,7 @@ export type DoctorCountAggregateOutputType = {
   experience: number
   consultationFee: number
   bio: number
+  isActive: number
   createdAt: number
   _all: number
 }
@@ -93,6 +96,7 @@ export type DoctorMinAggregateInputType = {
   experience?: true
   consultationFee?: true
   bio?: true
+  isActive?: true
   createdAt?: true
 }
 
@@ -103,6 +107,7 @@ export type DoctorMaxAggregateInputType = {
   experience?: true
   consultationFee?: true
   bio?: true
+  isActive?: true
   createdAt?: true
 }
 
@@ -113,6 +118,7 @@ export type DoctorCountAggregateInputType = {
   experience?: true
   consultationFee?: true
   bio?: true
+  isActive?: true
   createdAt?: true
   _all?: true
 }
@@ -210,6 +216,7 @@ export type DoctorGroupByOutputType = {
   experience: number
   consultationFee: number
   bio: string | null
+  isActive: boolean
   createdAt: Date
   _count: DoctorCountAggregateOutputType | null
   _avg: DoctorAvgAggregateOutputType | null
@@ -243,9 +250,10 @@ export type DoctorWhereInput = {
   experience?: Prisma.IntFilter<"Doctor"> | number
   consultationFee?: Prisma.FloatFilter<"Doctor"> | number
   bio?: Prisma.StringNullableFilter<"Doctor"> | string | null
+  isActive?: Prisma.BoolFilter<"Doctor"> | boolean
   createdAt?: Prisma.DateTimeFilter<"Doctor"> | Date | string
-  user?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
   appointments?: Prisma.AppointmentListRelationFilter
+  user?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
 }
 
 export type DoctorOrderByWithRelationInput = {
@@ -255,9 +263,10 @@ export type DoctorOrderByWithRelationInput = {
   experience?: Prisma.SortOrder
   consultationFee?: Prisma.SortOrder
   bio?: Prisma.SortOrderInput | Prisma.SortOrder
+  isActive?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
-  user?: Prisma.UserOrderByWithRelationInput
   appointments?: Prisma.AppointmentOrderByRelationAggregateInput
+  user?: Prisma.UserOrderByWithRelationInput
 }
 
 export type DoctorWhereUniqueInput = Prisma.AtLeast<{
@@ -270,9 +279,10 @@ export type DoctorWhereUniqueInput = Prisma.AtLeast<{
   experience?: Prisma.IntFilter<"Doctor"> | number
   consultationFee?: Prisma.FloatFilter<"Doctor"> | number
   bio?: Prisma.StringNullableFilter<"Doctor"> | string | null
+  isActive?: Prisma.BoolFilter<"Doctor"> | boolean
   createdAt?: Prisma.DateTimeFilter<"Doctor"> | Date | string
-  user?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
   appointments?: Prisma.AppointmentListRelationFilter
+  user?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
 }, "id" | "userId">
 
 export type DoctorOrderByWithAggregationInput = {
@@ -282,6 +292,7 @@ export type DoctorOrderByWithAggregationInput = {
   experience?: Prisma.SortOrder
   consultationFee?: Prisma.SortOrder
   bio?: Prisma.SortOrderInput | Prisma.SortOrder
+  isActive?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   _count?: Prisma.DoctorCountOrderByAggregateInput
   _avg?: Prisma.DoctorAvgOrderByAggregateInput
@@ -300,6 +311,7 @@ export type DoctorScalarWhereWithAggregatesInput = {
   experience?: Prisma.IntWithAggregatesFilter<"Doctor"> | number
   consultationFee?: Prisma.FloatWithAggregatesFilter<"Doctor"> | number
   bio?: Prisma.StringNullableWithAggregatesFilter<"Doctor"> | string | null
+  isActive?: Prisma.BoolWithAggregatesFilter<"Doctor"> | boolean
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"Doctor"> | Date | string
 }
 
@@ -308,9 +320,10 @@ export type DoctorCreateInput = {
   experience: number
   consultationFee: number
   bio?: string | null
+  isActive?: boolean
   createdAt?: Date | string
-  user: Prisma.UserCreateNestedOneWithoutDoctorInput
   appointments?: Prisma.AppointmentCreateNestedManyWithoutDoctorInput
+  user: Prisma.UserCreateNestedOneWithoutDoctorInput
 }
 
 export type DoctorUncheckedCreateInput = {
@@ -320,6 +333,7 @@ export type DoctorUncheckedCreateInput = {
   experience: number
   consultationFee: number
   bio?: string | null
+  isActive?: boolean
   createdAt?: Date | string
   appointments?: Prisma.AppointmentUncheckedCreateNestedManyWithoutDoctorInput
 }
@@ -329,9 +343,10 @@ export type DoctorUpdateInput = {
   experience?: Prisma.IntFieldUpdateOperationsInput | number
   consultationFee?: Prisma.FloatFieldUpdateOperationsInput | number
   bio?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  user?: Prisma.UserUpdateOneRequiredWithoutDoctorNestedInput
   appointments?: Prisma.AppointmentUpdateManyWithoutDoctorNestedInput
+  user?: Prisma.UserUpdateOneRequiredWithoutDoctorNestedInput
 }
 
 export type DoctorUncheckedUpdateInput = {
@@ -341,6 +356,7 @@ export type DoctorUncheckedUpdateInput = {
   experience?: Prisma.IntFieldUpdateOperationsInput | number
   consultationFee?: Prisma.FloatFieldUpdateOperationsInput | number
   bio?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   appointments?: Prisma.AppointmentUncheckedUpdateManyWithoutDoctorNestedInput
 }
@@ -352,6 +368,7 @@ export type DoctorCreateManyInput = {
   experience: number
   consultationFee: number
   bio?: string | null
+  isActive?: boolean
   createdAt?: Date | string
 }
 
@@ -360,6 +377,7 @@ export type DoctorUpdateManyMutationInput = {
   experience?: Prisma.IntFieldUpdateOperationsInput | number
   consultationFee?: Prisma.FloatFieldUpdateOperationsInput | number
   bio?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -370,6 +388,7 @@ export type DoctorUncheckedUpdateManyInput = {
   experience?: Prisma.IntFieldUpdateOperationsInput | number
   consultationFee?: Prisma.FloatFieldUpdateOperationsInput | number
   bio?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -385,6 +404,7 @@ export type DoctorCountOrderByAggregateInput = {
   experience?: Prisma.SortOrder
   consultationFee?: Prisma.SortOrder
   bio?: Prisma.SortOrder
+  isActive?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
 }
 
@@ -402,6 +422,7 @@ export type DoctorMaxOrderByAggregateInput = {
   experience?: Prisma.SortOrder
   consultationFee?: Prisma.SortOrder
   bio?: Prisma.SortOrder
+  isActive?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
 }
 
@@ -412,6 +433,7 @@ export type DoctorMinOrderByAggregateInput = {
   experience?: Prisma.SortOrder
   consultationFee?: Prisma.SortOrder
   bio?: Prisma.SortOrder
+  isActive?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
 }
 
@@ -471,6 +493,10 @@ export type NullableStringFieldUpdateOperationsInput = {
   set?: string | null
 }
 
+export type BoolFieldUpdateOperationsInput = {
+  set?: boolean
+}
+
 export type DoctorCreateNestedOneWithoutAppointmentsInput = {
   create?: Prisma.XOR<Prisma.DoctorCreateWithoutAppointmentsInput, Prisma.DoctorUncheckedCreateWithoutAppointmentsInput>
   connectOrCreate?: Prisma.DoctorCreateOrConnectWithoutAppointmentsInput
@@ -490,6 +516,7 @@ export type DoctorCreateWithoutUserInput = {
   experience: number
   consultationFee: number
   bio?: string | null
+  isActive?: boolean
   createdAt?: Date | string
   appointments?: Prisma.AppointmentCreateNestedManyWithoutDoctorInput
 }
@@ -500,6 +527,7 @@ export type DoctorUncheckedCreateWithoutUserInput = {
   experience: number
   consultationFee: number
   bio?: string | null
+  isActive?: boolean
   createdAt?: Date | string
   appointments?: Prisma.AppointmentUncheckedCreateNestedManyWithoutDoctorInput
 }
@@ -525,6 +553,7 @@ export type DoctorUpdateWithoutUserInput = {
   experience?: Prisma.IntFieldUpdateOperationsInput | number
   consultationFee?: Prisma.FloatFieldUpdateOperationsInput | number
   bio?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   appointments?: Prisma.AppointmentUpdateManyWithoutDoctorNestedInput
 }
@@ -535,6 +564,7 @@ export type DoctorUncheckedUpdateWithoutUserInput = {
   experience?: Prisma.IntFieldUpdateOperationsInput | number
   consultationFee?: Prisma.FloatFieldUpdateOperationsInput | number
   bio?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   appointments?: Prisma.AppointmentUncheckedUpdateManyWithoutDoctorNestedInput
 }
@@ -544,6 +574,7 @@ export type DoctorCreateWithoutAppointmentsInput = {
   experience: number
   consultationFee: number
   bio?: string | null
+  isActive?: boolean
   createdAt?: Date | string
   user: Prisma.UserCreateNestedOneWithoutDoctorInput
 }
@@ -555,6 +586,7 @@ export type DoctorUncheckedCreateWithoutAppointmentsInput = {
   experience: number
   consultationFee: number
   bio?: string | null
+  isActive?: boolean
   createdAt?: Date | string
 }
 
@@ -579,6 +611,7 @@ export type DoctorUpdateWithoutAppointmentsInput = {
   experience?: Prisma.IntFieldUpdateOperationsInput | number
   consultationFee?: Prisma.FloatFieldUpdateOperationsInput | number
   bio?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   user?: Prisma.UserUpdateOneRequiredWithoutDoctorNestedInput
 }
@@ -590,6 +623,7 @@ export type DoctorUncheckedUpdateWithoutAppointmentsInput = {
   experience?: Prisma.IntFieldUpdateOperationsInput | number
   consultationFee?: Prisma.FloatFieldUpdateOperationsInput | number
   bio?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -631,9 +665,10 @@ export type DoctorSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs =
   experience?: boolean
   consultationFee?: boolean
   bio?: boolean
+  isActive?: boolean
   createdAt?: boolean
-  user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   appointments?: boolean | Prisma.Doctor$appointmentsArgs<ExtArgs>
+  user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   _count?: boolean | Prisma.DoctorCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["doctor"]>
 
@@ -644,6 +679,7 @@ export type DoctorSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extens
   experience?: boolean
   consultationFee?: boolean
   bio?: boolean
+  isActive?: boolean
   createdAt?: boolean
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["doctor"]>
@@ -655,6 +691,7 @@ export type DoctorSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extens
   experience?: boolean
   consultationFee?: boolean
   bio?: boolean
+  isActive?: boolean
   createdAt?: boolean
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["doctor"]>
@@ -666,13 +703,14 @@ export type DoctorSelectScalar = {
   experience?: boolean
   consultationFee?: boolean
   bio?: boolean
+  isActive?: boolean
   createdAt?: boolean
 }
 
-export type DoctorOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "userId" | "specialization" | "experience" | "consultationFee" | "bio" | "createdAt", ExtArgs["result"]["doctor"]>
+export type DoctorOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "userId" | "specialization" | "experience" | "consultationFee" | "bio" | "isActive" | "createdAt", ExtArgs["result"]["doctor"]>
 export type DoctorInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   appointments?: boolean | Prisma.Doctor$appointmentsArgs<ExtArgs>
+  user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   _count?: boolean | Prisma.DoctorCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type DoctorIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -685,8 +723,8 @@ export type DoctorIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Exten
 export type $DoctorPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "Doctor"
   objects: {
-    user: Prisma.$UserPayload<ExtArgs>
     appointments: Prisma.$AppointmentPayload<ExtArgs>[]
+    user: Prisma.$UserPayload<ExtArgs>
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: number
@@ -695,6 +733,7 @@ export type $DoctorPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs
     experience: number
     consultationFee: number
     bio: string | null
+    isActive: boolean
     createdAt: Date
   }, ExtArgs["result"]["doctor"]>
   composites: {}
@@ -1090,8 +1129,8 @@ readonly fields: DoctorFieldRefs;
  */
 export interface Prisma__DoctorClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
-  user<T extends Prisma.UserDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.UserDefaultArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   appointments<T extends Prisma.Doctor$appointmentsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Doctor$appointmentsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AppointmentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  user<T extends Prisma.UserDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.UserDefaultArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1127,6 +1166,7 @@ export interface DoctorFieldRefs {
   readonly experience: Prisma.FieldRef<"Doctor", 'Int'>
   readonly consultationFee: Prisma.FieldRef<"Doctor", 'Float'>
   readonly bio: Prisma.FieldRef<"Doctor", 'String'>
+  readonly isActive: Prisma.FieldRef<"Doctor", 'Boolean'>
   readonly createdAt: Prisma.FieldRef<"Doctor", 'DateTime'>
 }
     

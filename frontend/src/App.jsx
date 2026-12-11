@@ -6,6 +6,11 @@ import { useEffect, useState } from "react";
 import Login from "./pages/Login";
 import Doctors from "./pages/Doctors";
 import AIChat from "./pages/AIChat";
+import DoctorDashboard from "./components/DoctorDashboard";
+import AdminDashboard from "./components/AdminDashboard";
+import socket from "./services/socket";
+import PatientAppointments from "./pages/PatientAppointments";
+import SettingsPage from "./pages/Settings";
 
 import {
   Activity,
@@ -45,33 +50,45 @@ const appointments = [
   },
 ];
 
-const stats = [
-  {
-    title: "Upcoming Appointments",
-    value: "02",
-    icon: CalendarDays,
-    color: "bg-teal-50 text-teal-600",
-  },
-  {
-    title: "Completed Visits",
-    value: "12",
-    icon: Activity,
-    color: "bg-blue-50 text-blue-600",
-  },
-  {
-    title: "Health Score",
-    value: "92%",
-    icon: HeartPulse,
-    color: "bg-rose-50 text-rose-600",
-  },
-];
-
 function App() {
   const { theme, toggleTheme } = useTheme();
   const user = JSON.parse(localStorage.getItem("user") || "{}");
   const [isLoggedIn, setIsLoggedIn] = useState(!!localStorage.getItem("token"));
   const [appointments, setAppointments] = useState([]);
   const [loading, setLoading] = useState(true);
+
+  const upcomingAppointments = appointments.filter(
+    (appointment) =>
+      appointment.status === "BOOKED" &&
+      new Date(appointment.appointmentDate) > new Date(),
+  );
+
+  const completedAppointments = appointments.filter(
+    (appointment) => appointment.status === "COMPLETED",
+  );
+
+  const stats = [
+    {
+      title: "Upcoming Appointments",
+      value: upcomingAppointments.length.toString().padStart(2, "0"),
+      icon: CalendarDays,
+      color: "bg-teal-50 text-teal-600",
+    },
+    {
+      title: "Completed Visits",
+      value: completedAppointments.length.toString(),
+      icon: Activity,
+      color: "bg-blue-50 text-blue-600",
+    },
+
+    {
+      title: "Health Overview",
+      value: "Not Available",
+      icon: HeartPulse,
+      color: "bg-rose-50 text-rose-600",
+      subtitle: "Personal health metrics",
+    },
+  ];
   const [activePage, setActivePage] = useState("dashboard");
   const [showNotifications, setShowNotifications] = useState(false);
   const [notifications, setNotifications] = useState([]);
@@ -99,6 +116,35 @@ function App() {
     fetchAppointments();
   }, [activePage]);
 
+  useEffect(() => {
+    if (!isLoggedIn || user.role !== "PATIENT") return;
+
+    socket.auth = {
+      token: localStorage.getItem("token"),
+    };
+
+    socket.connect();
+
+    const handleStatusUpdate = (data) => {
+      console.log("Real-time appointment update:", data);
+
+      setAppointments((prev) =>
+        prev.map((appointment) =>
+          appointment.id === data.appointmentId
+            ? { ...appointment, status: data.status }
+            : appointment,
+        ),
+      );
+    };
+
+    socket.on("appointment-status-updated", handleStatusUpdate);
+
+    return () => {
+      socket.off("appointment-status-updated", handleStatusUpdate);
+      socket.disconnect();
+    };
+  }, [isLoggedIn]);
+
   const fetchNotifications = async () => {
     try {
       setNotificationLoading(true);
@@ -118,17 +164,44 @@ function App() {
   if (!isLoggedIn) {
     return <Login onLogin={() => setIsLoggedIn(true)} />;
   }
+  if (user.role === "DOCTOR") {
+    return <DoctorDashboard />;
+  }
+
+  if (user.role === "ADMIN") {
+    return <AdminDashboard />;
+  }
   if (activePage === "doctors") {
     return <Doctors onBack={() => setActivePage("dashboard")} />;
   }
   if (activePage === "ai") {
     return <AIChat onBack={() => setActivePage("dashboard")} />;
   }
+  if (activePage === "appointments") {
+    return <PatientAppointments onBack={() => setActivePage("dashboard")} />;
+  }
+
+  if (activePage === "settings") {
+    return (
+      <div className="min-h-screen bg-[#f7f9fc] p-5 dark:bg-[#0b1120] sm:p-8">
+        <button
+          onClick={() => setActivePage("dashboard")}
+          className="mb-6 rounded-xl bg-teal-600 px-5 py-3 font-semibold text-white hover:bg-teal-700"
+        >
+          ← Back to Dashboard
+        </button>
+
+        <div className="mx-auto max-w-7xl">
+          <SettingsPage theme={theme} toggleTheme={toggleTheme} />
+        </div>
+      </div>
+    );
+  }
   return (
     <div className="min-h-screen bg-[#f7f9fc] text-slate-800">
       <aside className="fixed left-0 top-0 hidden h-screen w-64 border-r border-slate-200 bg-white p-6 transition-colors dark:border-slate-800 dark:bg-[#111827] lg:block">
         {/* Logo */}
-        <div className="flex flex-wrap items-center justify-end gap-2 sm:gap-3">
+        <div className="flex items-center justify-start gap-3">
           <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-teal-600 text-white">
             <HeartPulse size={24} />
           </div>
@@ -156,10 +229,13 @@ function App() {
           </button>
 
           {/* Appointments */}
-          <a className="flex items-center gap-3 rounded-xl px-4 py-3 text-slate-500 transition hover:bg-slate-50 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-slate-200">
+          <button
+            onClick={() => setActivePage("appointments")}
+            className="flex w-full items-center gap-3 rounded-xl px-4 py-3 text-slate-500 transition hover:bg-slate-50 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-slate-200"
+          >
             <CalendarDays size={19} />
             Appointments
-          </a>
+          </button>
 
           {/* Find Doctors */}
           <button
@@ -180,10 +256,17 @@ function App() {
           </button>
 
           {/* Settings */}
-          <a className="flex items-center gap-3 rounded-xl px-4 py-3 text-slate-500 transition hover:bg-slate-50 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-slate-200">
+          <button
+            onClick={() => setActivePage("settings")}
+            className={`flex w-full items-center gap-3 rounded-xl px-4 py-3 transition ${
+              activePage === "settings"
+                ? "bg-teal-50 text-teal-700 dark:bg-teal-900/40 dark:text-teal-300"
+                : "text-slate-500 hover:bg-slate-50 dark:text-slate-400 dark:hover:bg-slate-800"
+            }`}
+          >
             <Settings size={19} />
             Settings
-          </a>
+          </button>
         </nav>
 
         {/* Health Card */}
@@ -236,7 +319,7 @@ function App() {
               )}
             </div>
           )}
-          <div className="flex items-center gap-3">
+          <div className="flex flex-wrap items-center justify-end gap-2 sm:gap-3">
             {/* Theme Toggle */}
             <button
               onClick={handleLogout}
@@ -287,24 +370,27 @@ function App() {
           </div>
         </header>
 
-        <div className="mx-auto max-w-7xl p-5 sm:p-8">
+        <div className="mx-auto w-full max-w-7xl px-3 py-5 sm:px-6 sm:py-8 lg:px-8">
           <motion.section
             initial={{ opacity: 0, y: 15 }}
             animate={{ opacity: 1, y: 0 }}
-            className="relative overflow-hidden rounded-3xl bg-gradient-to-r from-teal-700 via-teal-600 to-emerald-500 p-7 text-white sm:p-10"
+            className="relative overflow-hidden rounded-3xl bg-gradient-to-r from-teal-700 via-teal-600 to-emerald-500 p-5 text-white sm:p-8 lg:p-10"
           >
-            <div className="relative z-10 max-w-xl">
+            <div className="relative z-10 w-full max-w-xl">
               <p className="mb-3 text-sm font-medium text-teal-100">
                 WELCOME BACK
               </p>
-              <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">
+              <h1 className="text-3xl font-bold tracking-tight sm:text-4xl lg:text-5xl">
                 Your health, <br /> our priority.
               </h1>
-              <p className="mt-4 max-w-md text-sm leading-6 text-teal-50">
+              <p className="mt-4 w-full max-w-md text-sm leading-6 text-teal-50 sm:text-base">
                 Manage appointments, connect with doctors and get smarter
                 healthcare support with your AI assistant.
               </p>
-              <button className="mt-6 flex items-center gap-2 rounded-xl bg-white px-5 py-3 text-sm font-semibold text-teal-700 transition hover:bg-teal-50">
+              <button
+                onClick={() => setActivePage("doctors")}
+                className="mt-6 flex w-full items-center justify-center gap-2 rounded-xl bg-white px-5 py-3 text-sm font-semibold text-teal-700 transition hover:bg-teal-50 sm:w-fit"
+              >
                 Book an Appointment
                 <ArrowUpRight size={17} />
               </button>
@@ -334,16 +420,33 @@ function App() {
                     <ArrowUpRight size={18} className="text-slate-300" />
                   </div>
                   <p className="mt-5 text-sm text-slate-500">{stat.title}</p>
-                  <h3 className="mt-1 text-3xl font-bold tracking-tight">
-                    {stat.value}
-                  </h3>
+                  {stat.title === "Health Overview" ? (
+                    <div className="mt-3 flex items-center gap-3">
+                      <div className="flex h-10 w-10 items-center justify-center rounded-full bg-rose-50 dark:bg-rose-900/30">
+                        <HeartPulse size={20} className="text-rose-500" />
+                      </div>
+
+                      <div>
+                        <p className="text-sm font-semibold text-slate-700 dark:text-slate-200">
+                          Metrics unavailable
+                        </p>
+                        <p className="mt-1 text-xs text-slate-400">
+                          Personal health tracking
+                        </p>
+                      </div>
+                    </div>
+                  ) : (
+                    <h3 className="mt-1 text-3xl font-bold tracking-tight">
+                      {stat.value}
+                    </h3>
+                  )}
                 </motion.div>
               );
             })}
           </section>
 
-          <section className="mt-8 grid gap-6 xl:grid-cols-[1.6fr_1fr]">
-            <div className="rounded-2xl border border-slate-100 bg-white p-6 shadow-sm">
+          <section className="mt-8 grid items-stretch gap-6 xl:grid-cols-[1.6fr_1fr]">
+            <div className="flex h-full flex-col rounded-2xl border border-slate-100 bg-white p-6 shadow-sm">
               <div className="flex items-center justify-between">
                 <div>
                   <h3 className="text-lg font-bold">Upcoming Appointments</h3>
@@ -351,7 +454,10 @@ function App() {
                     Stay on top of your health
                   </p>
                 </div>
-                <button className="text-sm font-semibold text-teal-600">
+                <button
+                  onClick={() => setActivePage("appointments")}
+                  className="text-sm font-semibold text-teal-600 transition hover:text-teal-700"
+                >
                   View All
                 </button>
               </div>
@@ -361,72 +467,84 @@ function App() {
                   <p className="text-sm text-slate-400">
                     Loading appointments...
                   </p>
-                ) : appointments.length === 0 ? (
+                ) : upcomingAppointments.length === 0 ? (
                   <p className="text-sm text-slate-400">
-                    No appointments found.
+                    No upcoming appointments. Book an appointment to get
+                    started.
                   </p>
                 ) : (
-                  appointments.map((appointment) => (
-                    <div
-                      key={appointment.id}
-                      className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-slate-100 p-4 transition hover:border-teal-100 hover:bg-slate-50 dark:border-slate-800 dark:hover:bg-slate-800"
-                    >
-                      <div>
-                        <p className="font-semibold">
-                          Dr. {appointment.doctor.user.name}
-                        </p>
-                        <p className="text-sm text-slate-400">
-                          {appointment.doctor.specialization}
-                        </p>
+                  [...upcomingAppointments]
+                    .sort(
+                      (a, b) =>
+                        new Date(a.appointmentDate) -
+                        new Date(b.appointmentDate),
+                    )
+                    .slice(0, 3)
+                    .map((appointment) => (
+                      <div
+                        key={appointment.id}
+                        className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-slate-100 p-4 transition hover:border-teal-100 hover:bg-slate-50 dark:border-slate-800 dark:hover:bg-slate-800"
+                      >
+                        <div className="min-w-0 flex-1">
+                          <p className="font-semibold">
+                            Dr.{" "}
+                            {appointment.doctor.user.name.replace(
+                              /^Dr\.?\s*/i,
+                              "",
+                            )}
+                          </p>
+                          <p className="text-sm text-slate-400">
+                            {appointment.doctor.specialization}
+                          </p>
+                        </div>
+
+                        <div>
+                          <p className="flex items-center gap-2 text-sm font-medium">
+                            <CalendarDays size={15} className="text-teal-600" />
+                            {new Date(
+                              appointment.appointmentDate,
+                            ).toLocaleDateString()}
+                          </p>
+                          <p className="mt-1 flex items-center gap-2 text-sm text-slate-400">
+                            <Clock3 size={15} />
+                            {new Date(
+                              appointment.appointmentDate,
+                            ).toLocaleTimeString([], {
+                              hour: "2-digit",
+                              minute: "2-digit",
+                            })}
+                          </p>
+                        </div>
+
+                        <span className="rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-600 dark:bg-emerald-900/30 dark:text-emerald-400">
+                          {appointment.status}
+                        </span>
+                        {appointment.status === "BOOKED" && (
+                          <button
+                            onClick={async () => {
+                              try {
+                                await api.patch(
+                                  `/appointments/${appointment.id}/cancel`,
+                                );
+
+                                setAppointments((prev) =>
+                                  prev.map((item) =>
+                                    item.id === appointment.id
+                                      ? { ...item, status: "CANCELLED" }
+                                      : item,
+                                  ),
+                                );
+                              } catch (error) {
+                                console.error("Cancel failed:", error);
+                              }
+                            }}
+                            className="rounded-xl bg-red-500 px-4 py-2 text-xs font-semibold text-white hover:bg-red-600"
+                          >
+                            Cancel Appointment
+                          </button>
+                        )}
                       </div>
-
-                      <div>
-                        <p className="flex items-center gap-2 text-sm font-medium">
-                          <CalendarDays size={15} className="text-teal-600" />
-                          {new Date(
-                            appointment.appointmentDate,
-                          ).toLocaleDateString()}
-                        </p>
-                        <p className="mt-1 flex items-center gap-2 text-sm text-slate-400">
-                          <Clock3 size={15} />
-                          {new Date(
-                            appointment.appointmentDate,
-                          ).toLocaleTimeString([], {
-                            hour: "2-digit",
-                            minute: "2-digit",
-                          })}
-                        </p>
-                      </div>
-
-                      <span className="rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-600 dark:bg-emerald-900/30 dark:text-emerald-400">
-                        {appointment.status}
-                      </span>
-                      {appointment.status === "BOOKED" && (
-                        <button
-                          onClick={async () => {
-                            try {
-                              await api.patch(
-                                `/appointments/${appointment.id}/cancel`,
-                              );
-
-                              setAppointments((prev) =>
-                                prev.map((item) =>
-                                  item.id === appointment.id
-                                    ? { ...item, status: "CANCELLED" }
-                                    : item,
-                                ),
-                              );
-                            } catch (error) {
-                              console.error("Cancel failed:", error);
-                            }
-                          }}
-                          className="rounded-xl bg-red-500 px-4 py-2 text-xs font-semibold text-white hover:bg-red-600"
-                        >
-                          Cancel Appointment
-                        </button>
-                      )}
-                    </div>
-                  ))
+                    ))
                 )}
               </div>
             </div>
@@ -454,7 +572,10 @@ function App() {
                 </p>
               </div>
 
-              <button className="mt-5 flex w-full items-center justify-center gap-2 rounded-xl bg-slate-900 px-4 py-3 text-sm font-semibold text-white transition hover:bg-slate-700">
+              <button
+                onClick={() => setActivePage("ai")}
+                className="mt-auto flex w-full items-center justify-center gap-2 rounded-xl bg-slate-900 px-4 py-3 text-sm font-semibold text-white transition hover:bg-slate-700"
+              >
                 <Plus size={17} />
                 Start AI Conversation
               </button>
@@ -462,6 +583,96 @@ function App() {
               <div className="mt-4 flex items-center gap-2 text-xs text-slate-400">
                 <Users size={15} />
                 AI support does not replace a medical professional.
+              </div>
+
+              {/* Quick AI Suggestions */}
+              <div className="mt-8 border-t border-slate-200 pt-6 dark:border-slate-700">
+                <h4 className="text-sm font-bold text-slate-800 dark:text-slate-100">
+                  Quick AI Suggestions
+                </h4>
+
+                <p className="mt-1 text-xs text-slate-400">
+                  Get started with your AI health assistant
+                </p>
+
+                <div className="mt-4 grid grid-cols-2 gap-3">
+                  {[
+                    { label: "Understand Symptoms", icon: Activity },
+                    { label: "Health Questions", icon: HeartPulse },
+                    { label: "Appointment Help", icon: CalendarDays },
+                    { label: "Medical FAQs", icon: MessageSquareText },
+                  ].map((item) => {
+                    const Icon = item.icon;
+
+                    return (
+                      <button
+                        key={item.label}
+                        onClick={() => setActivePage("ai")}
+                        className="flex items-center gap-2 rounded-xl border border-slate-200 p-3 text-left text-xs font-medium text-slate-600 transition hover:border-teal-300 hover:bg-teal-50 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-teal-900/20"
+                      >
+                        <Icon size={17} className="shrink-0 text-teal-600" />
+                        {item.label}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              {/* Recent AI Activity */}
+              <div className="mt-6 border-t border-slate-200 pt-6 dark:border-slate-700">
+                <div className="flex items-center justify-between">
+                  <h4 className="text-sm font-bold text-slate-800 dark:text-slate-100">
+                    Recent AI Activity
+                  </h4>
+                  <span className="text-xs text-teal-600">Your History</span>
+                </div>
+
+                {appointments.filter((a) => a.aiSummary).length > 0 ? (
+                  <div className="mt-4 space-y-3">
+                    {appointments
+                      .filter((a) => a.aiSummary)
+                      .slice(0, 2)
+                      .map((appointment) => (
+                        <div
+                          key={appointment.id}
+                          className="rounded-xl border border-slate-200 p-4 dark:border-slate-700"
+                        >
+                          <div className="flex items-center gap-2">
+                            <div className="rounded-lg bg-violet-50 p-2 text-violet-600 dark:bg-violet-900/30">
+                              <Activity size={16} />
+                            </div>
+
+                            <div>
+                              <p className="text-xs font-semibold text-slate-700 dark:text-slate-200">
+                                AI Symptom Summary
+                              </p>
+                              <p className="text-xs text-slate-400">
+                                {new Date(
+                                  appointment.appointmentDate,
+                                ).toLocaleDateString()}
+                              </p>
+                            </div>
+                          </div>
+
+                          <p className="mt-3 line-clamp-3 text-xs leading-5 text-slate-500 dark:text-slate-400">
+                            {appointment.aiSummary
+                              .replace(/\*\*/g, "")
+                              .replace(/\*/g, "")}
+                          </p>
+                        </div>
+                      ))}
+                  </div>
+                ) : (
+                  <div className="mt-4 rounded-xl bg-slate-50 p-4 dark:bg-slate-800/60">
+                    <p className="text-xs font-medium text-slate-600 dark:text-slate-300">
+                      No AI activity yet
+                    </p>
+                    <p className="mt-1 text-xs text-slate-400">
+                      Your symptom summaries will appear here after booking
+                      appointments.
+                    </p>
+                  </div>
+                )}
               </div>
             </div>
           </section>

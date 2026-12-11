@@ -45,8 +45,8 @@ export type AppointmentMinAggregateOutputType = {
   appointmentDate: Date | null
   status: string | null
   createdAt: Date | null
-  patientSymptoms: string | null
   aiSummary: string | null
+  patientSymptoms: string | null
 }
 
 export type AppointmentMaxAggregateOutputType = {
@@ -56,8 +56,8 @@ export type AppointmentMaxAggregateOutputType = {
   appointmentDate: Date | null
   status: string | null
   createdAt: Date | null
-  patientSymptoms: string | null
   aiSummary: string | null
+  patientSymptoms: string | null
 }
 
 export type AppointmentCountAggregateOutputType = {
@@ -67,8 +67,8 @@ export type AppointmentCountAggregateOutputType = {
   appointmentDate: number
   status: number
   createdAt: number
-  patientSymptoms: number
   aiSummary: number
+  patientSymptoms: number
   _all: number
 }
 
@@ -92,8 +92,8 @@ export type AppointmentMinAggregateInputType = {
   appointmentDate?: true
   status?: true
   createdAt?: true
-  patientSymptoms?: true
   aiSummary?: true
+  patientSymptoms?: true
 }
 
 export type AppointmentMaxAggregateInputType = {
@@ -103,8 +103,8 @@ export type AppointmentMaxAggregateInputType = {
   appointmentDate?: true
   status?: true
   createdAt?: true
-  patientSymptoms?: true
   aiSummary?: true
+  patientSymptoms?: true
 }
 
 export type AppointmentCountAggregateInputType = {
@@ -114,8 +114,8 @@ export type AppointmentCountAggregateInputType = {
   appointmentDate?: true
   status?: true
   createdAt?: true
-  patientSymptoms?: true
   aiSummary?: true
+  patientSymptoms?: true
   _all?: true
 }
 
@@ -212,8 +212,8 @@ export type AppointmentGroupByOutputType = {
   appointmentDate: Date
   status: string
   createdAt: Date
-  patientSymptoms: string | null
   aiSummary: string | null
+  patientSymptoms: string | null
   _count: AppointmentCountAggregateOutputType | null
   _avg: AppointmentAvgAggregateOutputType | null
   _sum: AppointmentSumAggregateOutputType | null
@@ -246,10 +246,10 @@ export type AppointmentWhereInput = {
   appointmentDate?: Prisma.DateTimeFilter<"Appointment"> | Date | string
   status?: Prisma.StringFilter<"Appointment"> | string
   createdAt?: Prisma.DateTimeFilter<"Appointment"> | Date | string
-  patientSymptoms?: Prisma.StringNullableFilter<"Appointment"> | string | null
   aiSummary?: Prisma.StringNullableFilter<"Appointment"> | string | null
-  patient?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
+  patientSymptoms?: Prisma.StringNullableFilter<"Appointment"> | string | null
   doctor?: Prisma.XOR<Prisma.DoctorScalarRelationFilter, Prisma.DoctorWhereInput>
+  patient?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
   notifications?: Prisma.NotificationListRelationFilter
 }
 
@@ -260,15 +260,16 @@ export type AppointmentOrderByWithRelationInput = {
   appointmentDate?: Prisma.SortOrder
   status?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
-  patientSymptoms?: Prisma.SortOrderInput | Prisma.SortOrder
   aiSummary?: Prisma.SortOrderInput | Prisma.SortOrder
-  patient?: Prisma.UserOrderByWithRelationInput
+  patientSymptoms?: Prisma.SortOrderInput | Prisma.SortOrder
   doctor?: Prisma.DoctorOrderByWithRelationInput
+  patient?: Prisma.UserOrderByWithRelationInput
   notifications?: Prisma.NotificationOrderByRelationAggregateInput
 }
 
 export type AppointmentWhereUniqueInput = Prisma.AtLeast<{
   id?: number
+  doctorId_appointmentDate?: Prisma.AppointmentDoctorIdAppointmentDateCompoundUniqueInput
   AND?: Prisma.AppointmentWhereInput | Prisma.AppointmentWhereInput[]
   OR?: Prisma.AppointmentWhereInput[]
   NOT?: Prisma.AppointmentWhereInput | Prisma.AppointmentWhereInput[]
@@ -277,12 +278,12 @@ export type AppointmentWhereUniqueInput = Prisma.AtLeast<{
   appointmentDate?: Prisma.DateTimeFilter<"Appointment"> | Date | string
   status?: Prisma.StringFilter<"Appointment"> | string
   createdAt?: Prisma.DateTimeFilter<"Appointment"> | Date | string
-  patientSymptoms?: Prisma.StringNullableFilter<"Appointment"> | string | null
   aiSummary?: Prisma.StringNullableFilter<"Appointment"> | string | null
-  patient?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
+  patientSymptoms?: Prisma.StringNullableFilter<"Appointment"> | string | null
   doctor?: Prisma.XOR<Prisma.DoctorScalarRelationFilter, Prisma.DoctorWhereInput>
+  patient?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
   notifications?: Prisma.NotificationListRelationFilter
-}, "id">
+}, "id" | "doctorId_appointmentDate">
 
 export type AppointmentOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
@@ -291,8 +292,8 @@ export type AppointmentOrderByWithAggregationInput = {
   appointmentDate?: Prisma.SortOrder
   status?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
-  patientSymptoms?: Prisma.SortOrderInput | Prisma.SortOrder
   aiSummary?: Prisma.SortOrderInput | Prisma.SortOrder
+  patientSymptoms?: Prisma.SortOrderInput | Prisma.SortOrder
   _count?: Prisma.AppointmentCountOrderByAggregateInput
   _avg?: Prisma.AppointmentAvgOrderByAggregateInput
   _max?: Prisma.AppointmentMaxOrderByAggregateInput
@@ -310,18 +311,18 @@ export type AppointmentScalarWhereWithAggregatesInput = {
   appointmentDate?: Prisma.DateTimeWithAggregatesFilter<"Appointment"> | Date | string
   status?: Prisma.StringWithAggregatesFilter<"Appointment"> | string
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"Appointment"> | Date | string
-  patientSymptoms?: Prisma.StringNullableWithAggregatesFilter<"Appointment"> | string | null
   aiSummary?: Prisma.StringNullableWithAggregatesFilter<"Appointment"> | string | null
+  patientSymptoms?: Prisma.StringNullableWithAggregatesFilter<"Appointment"> | string | null
 }
 
 export type AppointmentCreateInput = {
   appointmentDate: Date | string
   status?: string
   createdAt?: Date | string
-  patientSymptoms?: string | null
   aiSummary?: string | null
-  patient: Prisma.UserCreateNestedOneWithoutAppointmentsInput
+  patientSymptoms?: string | null
   doctor: Prisma.DoctorCreateNestedOneWithoutAppointmentsInput
+  patient: Prisma.UserCreateNestedOneWithoutAppointmentsInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutAppointmentInput
 }
 
@@ -332,8 +333,8 @@ export type AppointmentUncheckedCreateInput = {
   appointmentDate: Date | string
   status?: string
   createdAt?: Date | string
-  patientSymptoms?: string | null
   aiSummary?: string | null
+  patientSymptoms?: string | null
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutAppointmentInput
 }
 
@@ -341,10 +342,10 @@ export type AppointmentUpdateInput = {
   appointmentDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   status?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  patientSymptoms?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   aiSummary?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  patient?: Prisma.UserUpdateOneRequiredWithoutAppointmentsNestedInput
+  patientSymptoms?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   doctor?: Prisma.DoctorUpdateOneRequiredWithoutAppointmentsNestedInput
+  patient?: Prisma.UserUpdateOneRequiredWithoutAppointmentsNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutAppointmentNestedInput
 }
 
@@ -355,8 +356,8 @@ export type AppointmentUncheckedUpdateInput = {
   appointmentDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   status?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  patientSymptoms?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   aiSummary?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  patientSymptoms?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutAppointmentNestedInput
 }
 
@@ -367,16 +368,16 @@ export type AppointmentCreateManyInput = {
   appointmentDate: Date | string
   status?: string
   createdAt?: Date | string
-  patientSymptoms?: string | null
   aiSummary?: string | null
+  patientSymptoms?: string | null
 }
 
 export type AppointmentUpdateManyMutationInput = {
   appointmentDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   status?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  patientSymptoms?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   aiSummary?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  patientSymptoms?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type AppointmentUncheckedUpdateManyInput = {
@@ -386,8 +387,8 @@ export type AppointmentUncheckedUpdateManyInput = {
   appointmentDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   status?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  patientSymptoms?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   aiSummary?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  patientSymptoms?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type AppointmentListRelationFilter = {
@@ -400,6 +401,11 @@ export type AppointmentOrderByRelationAggregateInput = {
   _count?: Prisma.SortOrder
 }
 
+export type AppointmentDoctorIdAppointmentDateCompoundUniqueInput = {
+  doctorId: number
+  appointmentDate: Date | string
+}
+
 export type AppointmentCountOrderByAggregateInput = {
   id?: Prisma.SortOrder
   patientId?: Prisma.SortOrder
@@ -407,8 +413,8 @@ export type AppointmentCountOrderByAggregateInput = {
   appointmentDate?: Prisma.SortOrder
   status?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
-  patientSymptoms?: Prisma.SortOrder
   aiSummary?: Prisma.SortOrder
+  patientSymptoms?: Prisma.SortOrder
 }
 
 export type AppointmentAvgOrderByAggregateInput = {
@@ -424,8 +430,8 @@ export type AppointmentMaxOrderByAggregateInput = {
   appointmentDate?: Prisma.SortOrder
   status?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
-  patientSymptoms?: Prisma.SortOrder
   aiSummary?: Prisma.SortOrder
+  patientSymptoms?: Prisma.SortOrder
 }
 
 export type AppointmentMinOrderByAggregateInput = {
@@ -435,8 +441,8 @@ export type AppointmentMinOrderByAggregateInput = {
   appointmentDate?: Prisma.SortOrder
   status?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
-  patientSymptoms?: Prisma.SortOrder
   aiSummary?: Prisma.SortOrder
+  patientSymptoms?: Prisma.SortOrder
 }
 
 export type AppointmentSumOrderByAggregateInput = {
@@ -552,8 +558,8 @@ export type AppointmentCreateWithoutPatientInput = {
   appointmentDate: Date | string
   status?: string
   createdAt?: Date | string
-  patientSymptoms?: string | null
   aiSummary?: string | null
+  patientSymptoms?: string | null
   doctor: Prisma.DoctorCreateNestedOneWithoutAppointmentsInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutAppointmentInput
 }
@@ -564,8 +570,8 @@ export type AppointmentUncheckedCreateWithoutPatientInput = {
   appointmentDate: Date | string
   status?: string
   createdAt?: Date | string
-  patientSymptoms?: string | null
   aiSummary?: string | null
+  patientSymptoms?: string | null
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutAppointmentInput
 }
 
@@ -605,16 +611,16 @@ export type AppointmentScalarWhereInput = {
   appointmentDate?: Prisma.DateTimeFilter<"Appointment"> | Date | string
   status?: Prisma.StringFilter<"Appointment"> | string
   createdAt?: Prisma.DateTimeFilter<"Appointment"> | Date | string
-  patientSymptoms?: Prisma.StringNullableFilter<"Appointment"> | string | null
   aiSummary?: Prisma.StringNullableFilter<"Appointment"> | string | null
+  patientSymptoms?: Prisma.StringNullableFilter<"Appointment"> | string | null
 }
 
 export type AppointmentCreateWithoutDoctorInput = {
   appointmentDate: Date | string
   status?: string
   createdAt?: Date | string
-  patientSymptoms?: string | null
   aiSummary?: string | null
+  patientSymptoms?: string | null
   patient: Prisma.UserCreateNestedOneWithoutAppointmentsInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutAppointmentInput
 }
@@ -625,8 +631,8 @@ export type AppointmentUncheckedCreateWithoutDoctorInput = {
   appointmentDate: Date | string
   status?: string
   createdAt?: Date | string
-  patientSymptoms?: string | null
   aiSummary?: string | null
+  patientSymptoms?: string | null
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutAppointmentInput
 }
 
@@ -660,10 +666,10 @@ export type AppointmentCreateWithoutNotificationsInput = {
   appointmentDate: Date | string
   status?: string
   createdAt?: Date | string
-  patientSymptoms?: string | null
   aiSummary?: string | null
-  patient: Prisma.UserCreateNestedOneWithoutAppointmentsInput
+  patientSymptoms?: string | null
   doctor: Prisma.DoctorCreateNestedOneWithoutAppointmentsInput
+  patient: Prisma.UserCreateNestedOneWithoutAppointmentsInput
 }
 
 export type AppointmentUncheckedCreateWithoutNotificationsInput = {
@@ -673,8 +679,8 @@ export type AppointmentUncheckedCreateWithoutNotificationsInput = {
   appointmentDate: Date | string
   status?: string
   createdAt?: Date | string
-  patientSymptoms?: string | null
   aiSummary?: string | null
+  patientSymptoms?: string | null
 }
 
 export type AppointmentCreateOrConnectWithoutNotificationsInput = {
@@ -697,10 +703,10 @@ export type AppointmentUpdateWithoutNotificationsInput = {
   appointmentDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   status?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  patientSymptoms?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   aiSummary?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  patient?: Prisma.UserUpdateOneRequiredWithoutAppointmentsNestedInput
+  patientSymptoms?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   doctor?: Prisma.DoctorUpdateOneRequiredWithoutAppointmentsNestedInput
+  patient?: Prisma.UserUpdateOneRequiredWithoutAppointmentsNestedInput
 }
 
 export type AppointmentUncheckedUpdateWithoutNotificationsInput = {
@@ -710,8 +716,8 @@ export type AppointmentUncheckedUpdateWithoutNotificationsInput = {
   appointmentDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   status?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  patientSymptoms?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   aiSummary?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  patientSymptoms?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type AppointmentCreateManyPatientInput = {
@@ -720,16 +726,16 @@ export type AppointmentCreateManyPatientInput = {
   appointmentDate: Date | string
   status?: string
   createdAt?: Date | string
-  patientSymptoms?: string | null
   aiSummary?: string | null
+  patientSymptoms?: string | null
 }
 
 export type AppointmentUpdateWithoutPatientInput = {
   appointmentDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   status?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  patientSymptoms?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   aiSummary?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  patientSymptoms?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   doctor?: Prisma.DoctorUpdateOneRequiredWithoutAppointmentsNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutAppointmentNestedInput
 }
@@ -740,8 +746,8 @@ export type AppointmentUncheckedUpdateWithoutPatientInput = {
   appointmentDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   status?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  patientSymptoms?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   aiSummary?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  patientSymptoms?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutAppointmentNestedInput
 }
 
@@ -751,8 +757,8 @@ export type AppointmentUncheckedUpdateManyWithoutPatientInput = {
   appointmentDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   status?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  patientSymptoms?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   aiSummary?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  patientSymptoms?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type AppointmentCreateManyDoctorInput = {
@@ -761,16 +767,16 @@ export type AppointmentCreateManyDoctorInput = {
   appointmentDate: Date | string
   status?: string
   createdAt?: Date | string
-  patientSymptoms?: string | null
   aiSummary?: string | null
+  patientSymptoms?: string | null
 }
 
 export type AppointmentUpdateWithoutDoctorInput = {
   appointmentDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   status?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  patientSymptoms?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   aiSummary?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  patientSymptoms?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   patient?: Prisma.UserUpdateOneRequiredWithoutAppointmentsNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutAppointmentNestedInput
 }
@@ -781,8 +787,8 @@ export type AppointmentUncheckedUpdateWithoutDoctorInput = {
   appointmentDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   status?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  patientSymptoms?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   aiSummary?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  patientSymptoms?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutAppointmentNestedInput
 }
 
@@ -792,8 +798,8 @@ export type AppointmentUncheckedUpdateManyWithoutDoctorInput = {
   appointmentDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   status?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  patientSymptoms?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   aiSummary?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  patientSymptoms?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 
@@ -834,10 +840,10 @@ export type AppointmentSelect<ExtArgs extends runtime.Types.Extensions.InternalA
   appointmentDate?: boolean
   status?: boolean
   createdAt?: boolean
-  patientSymptoms?: boolean
   aiSummary?: boolean
-  patient?: boolean | Prisma.UserDefaultArgs<ExtArgs>
+  patientSymptoms?: boolean
   doctor?: boolean | Prisma.DoctorDefaultArgs<ExtArgs>
+  patient?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   notifications?: boolean | Prisma.Appointment$notificationsArgs<ExtArgs>
   _count?: boolean | Prisma.AppointmentCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["appointment"]>
@@ -849,10 +855,10 @@ export type AppointmentSelectCreateManyAndReturn<ExtArgs extends runtime.Types.E
   appointmentDate?: boolean
   status?: boolean
   createdAt?: boolean
-  patientSymptoms?: boolean
   aiSummary?: boolean
-  patient?: boolean | Prisma.UserDefaultArgs<ExtArgs>
+  patientSymptoms?: boolean
   doctor?: boolean | Prisma.DoctorDefaultArgs<ExtArgs>
+  patient?: boolean | Prisma.UserDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["appointment"]>
 
 export type AppointmentSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -862,10 +868,10 @@ export type AppointmentSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.E
   appointmentDate?: boolean
   status?: boolean
   createdAt?: boolean
-  patientSymptoms?: boolean
   aiSummary?: boolean
-  patient?: boolean | Prisma.UserDefaultArgs<ExtArgs>
+  patientSymptoms?: boolean
   doctor?: boolean | Prisma.DoctorDefaultArgs<ExtArgs>
+  patient?: boolean | Prisma.UserDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["appointment"]>
 
 export type AppointmentSelectScalar = {
@@ -875,31 +881,31 @@ export type AppointmentSelectScalar = {
   appointmentDate?: boolean
   status?: boolean
   createdAt?: boolean
-  patientSymptoms?: boolean
   aiSummary?: boolean
+  patientSymptoms?: boolean
 }
 
-export type AppointmentOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "patientId" | "doctorId" | "appointmentDate" | "status" | "createdAt" | "patientSymptoms" | "aiSummary", ExtArgs["result"]["appointment"]>
+export type AppointmentOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "patientId" | "doctorId" | "appointmentDate" | "status" | "createdAt" | "aiSummary" | "patientSymptoms", ExtArgs["result"]["appointment"]>
 export type AppointmentInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  patient?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   doctor?: boolean | Prisma.DoctorDefaultArgs<ExtArgs>
+  patient?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   notifications?: boolean | Prisma.Appointment$notificationsArgs<ExtArgs>
   _count?: boolean | Prisma.AppointmentCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type AppointmentIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  patient?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   doctor?: boolean | Prisma.DoctorDefaultArgs<ExtArgs>
+  patient?: boolean | Prisma.UserDefaultArgs<ExtArgs>
 }
 export type AppointmentIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  patient?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   doctor?: boolean | Prisma.DoctorDefaultArgs<ExtArgs>
+  patient?: boolean | Prisma.UserDefaultArgs<ExtArgs>
 }
 
 export type $AppointmentPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "Appointment"
   objects: {
-    patient: Prisma.$UserPayload<ExtArgs>
     doctor: Prisma.$DoctorPayload<ExtArgs>
+    patient: Prisma.$UserPayload<ExtArgs>
     notifications: Prisma.$NotificationPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
@@ -909,8 +915,8 @@ export type $AppointmentPayload<ExtArgs extends runtime.Types.Extensions.Interna
     appointmentDate: Date
     status: string
     createdAt: Date
-    patientSymptoms: string | null
     aiSummary: string | null
+    patientSymptoms: string | null
   }, ExtArgs["result"]["appointment"]>
   composites: {}
 }
@@ -1305,8 +1311,8 @@ readonly fields: AppointmentFieldRefs;
  */
 export interface Prisma__AppointmentClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
-  patient<T extends Prisma.UserDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.UserDefaultArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   doctor<T extends Prisma.DoctorDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.DoctorDefaultArgs<ExtArgs>>): Prisma.Prisma__DoctorClient<runtime.Types.Result.GetResult<Prisma.$DoctorPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+  patient<T extends Prisma.UserDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.UserDefaultArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   notifications<T extends Prisma.Appointment$notificationsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Appointment$notificationsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$NotificationPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
@@ -1343,8 +1349,8 @@ export interface AppointmentFieldRefs {
   readonly appointmentDate: Prisma.FieldRef<"Appointment", 'DateTime'>
   readonly status: Prisma.FieldRef<"Appointment", 'String'>
   readonly createdAt: Prisma.FieldRef<"Appointment", 'DateTime'>
-  readonly patientSymptoms: Prisma.FieldRef<"Appointment", 'String'>
   readonly aiSummary: Prisma.FieldRef<"Appointment", 'String'>
+  readonly patientSymptoms: Prisma.FieldRef<"Appointment", 'String'>
 }
     
 

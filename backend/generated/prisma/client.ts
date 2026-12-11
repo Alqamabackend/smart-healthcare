@@ -66,3 +66,8 @@ export type Notification = Prisma.NotificationModel
  * 
  */
 export type ChatMessage = Prisma.ChatMessageModel
+/**
+ * Model KnowledgeBase
+ * 
+ */
+export type KnowledgeBase = Prisma.KnowledgeBaseModel

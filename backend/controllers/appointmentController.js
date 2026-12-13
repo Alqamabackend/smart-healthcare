@@ -470,10 +470,162 @@ const updateAppointmentStatus = async (req, res) => {
   }
 };
 
+// Delete Single Appointment
+
+const deleteAppointment = async (req, res) => {
+  try {
+    const appointmentId = Number(req.params.id);
+
+    if (!Number.isInteger(appointmentId) || appointmentId <= 0) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid appointment ID"
+      });
+    }
+
+    if (req.user.role !== "PATIENT") {
+      return res.status(403).json({
+        success: false,
+        message: "Only patients can delete their appointments"
+      });
+    }
+
+    const appointment = await prisma.appointment.findUnique({
+      where: { id: appointmentId }
+    });
+
+    if (!appointment) {
+      return res.status(404).json({
+        success: false,
+        message: "Appointment not found"
+      });
+    }
+
+    if (appointment.patientId !== req.user.id) {
+      return res.status(403).json({
+        success: false,
+        message: "You cannot delete someone else's appointment"
+      });
+    }
+
+    if (appointment.status === "BOOKED") {
+      return res.status(400).json({
+        success: false,
+        message: "Booked appointments cannot be deleted. Please cancel first."
+      });
+    }
+
+    if (!["COMPLETED", "CANCELLED"].includes(appointment.status)) {
+      return res.status(400).json({
+        success: false,
+        message: "This appointment cannot be deleted"
+      });
+    }
+
+    // Delete linked notifications first, then appointment
+    await prisma.$transaction(async (tx) => {
+      await tx.notification.deleteMany({
+        where: {
+          appointmentId: appointmentId
+        }
+      });
+
+      await tx.appointment.delete({
+        where: {
+          id: appointmentId
+        }
+      });
+    });
+
+    return res.status(200).json({
+      success: true,
+      message: "Appointment deleted successfully"
+    });
+
+  } catch (error) {
+    console.error("Delete Appointment Error:", error);
+
+    return res.status(500).json({
+      success: false,
+      message: "Internal server error"
+    });
+  }
+};
+
+
+
+// Clear Patient Appointment History
+
+const clearAppointmentHistory = async (req, res) => {
+  try {
+    if (req.user.role !== "PATIENT") {
+      return res.status(403).json({
+        success: false,
+        message: "Only patients can clear their appointment history"
+      });
+    }
+
+    const appointments = await prisma.appointment.findMany({
+      where: {
+        patientId: req.user.id,
+        status: {
+          in: ["COMPLETED", "CANCELLED"]
+        }
+      },
+      select: {
+        id: true
+      }
+    });
+
+    const appointmentIds = appointments.map((appointment) => appointment.id);
+
+    const result = await prisma.$transaction(async (tx) => {
+      if (appointmentIds.length > 0) {
+        await tx.notification.deleteMany({
+          where: {
+            appointmentId: {
+              in: appointmentIds
+            }
+          }
+        });
+      }
+
+      return await tx.appointment.deleteMany({
+        where: {
+          id: {
+            in: appointmentIds
+          },
+          patientId: req.user.id,
+          status: {
+            in: ["COMPLETED", "CANCELLED"]
+          }
+        }
+      });
+    });
+
+    return res.status(200).json({
+      success: true,
+      message: "Appointment history cleared successfully",
+      deletedCount: result.count
+    });
+
+  } catch (error) {
+    console.error("Clear Appointment History Error:", error);
+
+    return res.status(500).json({
+      success: false,
+      message: "Internal server error"
+    });
+  }
+};
+
+
 module.exports = {
   bookAppointment,
   getMyAppointments,
   cancelAppointment,
   getDoctorAppointments,
-  updateAppointmentStatus
+  updateAppointmentStatus,
+  deleteAppointment,
+  clearAppointmentHistory
 };

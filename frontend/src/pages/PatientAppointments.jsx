@@ -1,3 +1,4 @@
+
 import { useEffect, useState } from "react";
 import api from "../services/api";
 import {
@@ -11,9 +12,9 @@ import {
   RefreshCw,
   ChevronDown,
   ChevronUp,
-  ClipboardList,
-  UserRound,
   AlertCircle,
+  Trash2,
+  History,
 } from "lucide-react";
 
 const PatientAppointments = ({ onBack }) => {
@@ -22,6 +23,8 @@ const PatientAppointments = ({ onBack }) => {
   const [refreshing, setRefreshing] = useState(false);
   const [filter, setFilter] = useState("ALL");
   const [cancellingId, setCancellingId] = useState(null);
+  const [deletingId, setDeletingId] = useState(null);
+  const [clearingHistory, setClearingHistory] = useState(false);
   const [actionMessage, setActionMessage] = useState("");
   const [expandedSummary, setExpandedSummary] = useState(null);
 
@@ -81,6 +84,75 @@ const PatientAppointments = ({ onBack }) => {
     }
   };
 
+  // Permanently delete one completed/cancelled appointment
+  const handleDelete = async (appointmentId) => {
+    const confirmDelete = window.confirm(
+      "Are you sure you want to permanently delete this appointment? This action cannot be undone."
+    );
+
+    if (!confirmDelete) return;
+
+    try {
+      setDeletingId(appointmentId);
+      setActionMessage("");
+
+      await api.delete(`/appointments/${appointmentId}`);
+
+      setAppointments((prev) =>
+        prev.filter((appointment) => appointment.id !== appointmentId)
+      );
+
+      setActionMessage("Appointment deleted successfully.");
+    } catch (error) {
+      setActionMessage(
+        error.response?.data?.message || "Unable to delete appointment."
+      );
+    } finally {
+      setDeletingId(null);
+    }
+  };
+
+  // Permanently clear completed and cancelled appointments only
+  const handleClearHistory = async () => {
+    const historyCount = appointments.filter(
+      (appointment) =>
+        appointment.status === "COMPLETED" ||
+        appointment.status === "CANCELLED"
+    ).length;
+
+    if (historyCount === 0) {
+      setActionMessage("No appointment history available to clear.");
+      return;
+    }
+
+    const confirmClear = window.confirm(
+      `Are you sure you want to permanently delete ${historyCount} completed/cancelled appointment(s)? Booked appointments will remain safe. This action cannot be undone.`
+    );
+
+    if (!confirmClear) return;
+
+    try {
+      setClearingHistory(true);
+      setActionMessage("");
+
+      const res = await api.delete("/appointments/clear-history");
+
+      setAppointments((prev) =>
+        prev.filter((appointment) => appointment.status === "BOOKED")
+      );
+
+      setActionMessage(
+        res.data.message || "Appointment history cleared successfully."
+      );
+    } catch (error) {
+      setActionMessage(
+        error.response?.data?.message || "Unable to clear appointment history."
+      );
+    } finally {
+      setClearingHistory(false);
+    }
+  };
+
   const filteredAppointments = appointments.filter((appointment) => {
     if (filter === "ALL") return true;
     return appointment.status === filter;
@@ -103,6 +175,12 @@ const PatientAppointments = ({ onBack }) => {
 
     return appointments.filter((a) => a.status === status).length;
   };
+
+  const historyCount = appointments.filter(
+    (appointment) =>
+      appointment.status === "COMPLETED" ||
+      appointment.status === "CANCELLED"
+  ).length;
 
   const formatDate = (date) =>
     new Date(date).toLocaleDateString("en-IN", {
@@ -148,17 +226,31 @@ const PatientAppointments = ({ onBack }) => {
             </p>
           </div>
 
-          <button
-            onClick={() => fetchAppointments(true)}
-            disabled={refreshing}
-            className="flex items-center gap-2 rounded-xl bg-teal-600 px-4 py-3 text-sm font-semibold text-white transition hover:bg-teal-700 disabled:opacity-50"
-          >
-            <RefreshCw
-              size={17}
-              className={refreshing ? "animate-spin" : ""}
-            />
-            {refreshing ? "Refreshing..." : "Refresh"}
-          </button>
+          <div className="flex flex-wrap gap-3">
+            {historyCount > 0 && (
+              <button
+                type="button"
+                onClick={handleClearHistory}
+                disabled={clearingHistory || deletingId !== null}
+                className="flex items-center gap-2 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm font-semibold text-red-600 transition hover:bg-red-100 disabled:cursor-not-allowed disabled:opacity-50 dark:border-red-900/50 dark:bg-red-900/20 dark:text-red-300 dark:hover:bg-red-900/40"
+              >
+                <Trash2 size={17} />
+                {clearingHistory ? "Clearing..." : "Clear History"}
+              </button>
+            )}
+
+            <button
+              onClick={() => fetchAppointments(true)}
+              disabled={refreshing || clearingHistory || deletingId !== null}
+              className="flex items-center gap-2 rounded-xl bg-teal-600 px-4 py-3 text-sm font-semibold text-white transition hover:bg-teal-700 disabled:opacity-50"
+            >
+              <RefreshCw
+                size={17}
+                className={refreshing ? "animate-spin" : ""}
+              />
+              {refreshing ? "Refreshing..." : "Refresh"}
+            </button>
+          </div>
         </div>
 
         {/* Stats */}
@@ -172,9 +264,7 @@ const PatientAppointments = ({ onBack }) => {
               Total Appointments
             </p>
 
-            <h2 className="mt-1 text-3xl font-bold">
-              {appointments.length}
-            </h2>
+            <h2 className="mt-1 text-3xl font-bold">{appointments.length}</h2>
           </div>
 
           <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition hover:shadow-md dark:border-gray-800 dark:bg-gray-900">
@@ -227,9 +317,7 @@ const PatientAppointments = ({ onBack }) => {
               }`}
             >
               {status === "ALL" ? "All" : status}
-              <span className="ml-2 opacity-75">
-                {getStatusCount(status)}
-              </span>
+              <span className="ml-2 opacity-75">{getStatusCount(status)}</span>
             </button>
           ))}
         </div>
@@ -249,12 +337,10 @@ const PatientAppointments = ({ onBack }) => {
           /* Empty State */
           <div className="rounded-2xl border border-slate-200 bg-white p-10 text-center dark:border-gray-800 dark:bg-gray-900">
             <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-teal-50 text-teal-600 dark:bg-teal-900/30 dark:text-teal-300">
-              <CalendarDays size={28} />
+              <History size={28} />
             </div>
 
-            <h3 className="text-lg font-bold">
-              No appointments found
-            </h3>
+            <h3 className="text-lg font-bold">No appointments found</h3>
 
             <p className="mt-2 text-sm text-slate-500 dark:text-slate-400">
               No appointments available in this category.
@@ -277,7 +363,10 @@ const PatientAppointments = ({ onBack }) => {
 
                     <div>
                       <h3 className="font-bold text-slate-900 dark:text-white">
-                        Dr. {appointment.doctor?.user?.name || "Doctor"}
+                        Dr. {(appointment.doctor?.user?.name || "Doctor").replace(
+                          /^Dr\.?\s*/i,
+                          ""
+                        )}
                       </h3>
 
                       <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
@@ -378,9 +467,15 @@ const PatientAppointments = ({ onBack }) => {
                           </div>
 
                           {expandedSummary === appointment.id ? (
-                            <ChevronUp size={20} className="text-teal-700 dark:text-teal-300" />
+                            <ChevronUp
+                              size={20}
+                              className="text-teal-700 dark:text-teal-300"
+                            />
                           ) : (
-                            <ChevronDown size={20} className="text-teal-700 dark:text-teal-300" />
+                            <ChevronDown
+                              size={20}
+                              className="text-teal-700 dark:text-teal-300"
+                            />
                           )}
                         </button>
 
@@ -396,20 +491,48 @@ const PatientAppointments = ({ onBack }) => {
                   </div>
                 )}
 
-                {/* Cancel Appointment */}
-                {appointment.status === "BOOKED" && (
-                  <button
-                    disabled={cancellingId === appointment.id}
-                    onClick={() => handleCancel(appointment.id)}
-                    className="mt-5 flex items-center gap-2 rounded-xl bg-red-50 px-4 py-2.5 text-sm font-semibold text-red-600 transition hover:bg-red-100 disabled:cursor-not-allowed disabled:opacity-50 dark:bg-red-900/20 dark:hover:bg-red-900/40"
-                  >
-                    <XCircle size={17} />
+                {/* Appointment Actions */}
+                <div className="mt-5 flex flex-wrap gap-3">
+                  {/* BOOKED appointments can only be cancelled */}
+                  {appointment.status === "BOOKED" && (
+                    <button
+                      disabled={
+                        cancellingId === appointment.id ||
+                        clearingHistory ||
+                        deletingId !== null
+                      }
+                      onClick={() => handleCancel(appointment.id)}
+                      className="flex items-center gap-2 rounded-xl bg-red-50 px-4 py-2.5 text-sm font-semibold text-red-600 transition hover:bg-red-100 disabled:cursor-not-allowed disabled:opacity-50 dark:bg-red-900/20 dark:hover:bg-red-900/40"
+                    >
+                      <XCircle size={17} />
 
-                    {cancellingId === appointment.id
-                      ? "Cancelling..."
-                      : "Cancel Appointment"}
-                  </button>
-                )}
+                      {cancellingId === appointment.id
+                        ? "Cancelling..."
+                        : "Cancel Appointment"}
+                    </button>
+                  )}
+
+                  {/* Only COMPLETED / CANCELLED appointments can be deleted */}
+                  {(appointment.status === "COMPLETED" ||
+                    appointment.status === "CANCELLED") && (
+                    <button
+                      type="button"
+                      disabled={
+                        deletingId === appointment.id ||
+                        clearingHistory ||
+                        cancellingId !== null
+                      }
+                      onClick={() => handleDelete(appointment.id)}
+                      className="flex items-center gap-2 rounded-xl bg-red-50 px-4 py-2.5 text-sm font-semibold text-red-600 transition hover:bg-red-100 disabled:cursor-not-allowed disabled:opacity-50 dark:bg-red-900/20 dark:text-red-300 dark:hover:bg-red-900/40"
+                    >
+                      <Trash2 size={17} />
+
+                      {deletingId === appointment.id
+                        ? "Deleting..."
+                        : "Delete Appointment"}
+                    </button>
+                  )}
+                </div>
               </div>
             ))}
           </div>

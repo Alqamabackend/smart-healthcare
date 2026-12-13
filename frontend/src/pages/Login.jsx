@@ -13,27 +13,46 @@ import {
   Eye,
   EyeOff,
   ArrowRight,
+  UserRound,
 } from "lucide-react";
 
 const Login = ({ onLogin }) => {
+  const [isRegister, setIsRegister] = useState(false);
+
+  const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
+
   const [showPassword, setShowPassword] = useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
 
   const navigate = useNavigate();
 
-  const handleLogin = async (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     setError("");
+
+    if (isRegister && password !== confirmPassword) {
+      setError("Passwords do not match.");
+      return;
+    }
+
     setLoading(true);
 
     try {
-      const res = await api.post("/auth/login", {
-        email,
-        password,
-      });
+      const endpoint = isRegister
+        ? "/auth/register"
+        : "/auth/login";
+
+      const payload = isRegister
+        ? { name, email, password }
+        : { email, password };
+
+      const res = await api.post(endpoint, payload);
 
       localStorage.setItem("token", res.data.token);
       localStorage.setItem("user", JSON.stringify(res.data.user));
@@ -41,7 +60,12 @@ const Login = ({ onLogin }) => {
       onLogin();
       navigate("/");
     } catch (err) {
-      setError(err.response?.data?.message || "Login failed. Please try again.");
+      setError(
+        err.response?.data?.message ||
+          (isRegister
+            ? "Registration failed. Please try again."
+            : "Login failed. Please try again.")
+      );
     } finally {
       setLoading(false);
     }
@@ -49,7 +73,6 @@ const Login = ({ onLogin }) => {
 
   return (
     <div className="login-page">
-      {/* Brand */}
       <header className="login-brand">
         <div className="login-brand-icon">
           <HeartPulse size={34} />
@@ -63,16 +86,16 @@ const Login = ({ onLogin }) => {
         </div>
       </header>
 
-      {/* Security Badge */}
       <div className="login-security">
         <ShieldCheck size={18} />
         Secure & Trusted
       </div>
 
       <main className="login-layout">
-        {/* Left Section */}
         <section className="login-intro">
-          <span className="login-tag">SMART HEALTHCARE PLATFORM</span>
+          <span className="login-tag">
+            SMART HEALTHCARE PLATFORM
+          </span>
 
           <h1>
             Your Health.
@@ -122,18 +145,39 @@ const Login = ({ onLogin }) => {
           </div>
         </section>
 
-        {/* Login Card */}
         <section className="login-card">
           <div className="login-card-logo">
             <HeartPulse size={36} />
           </div>
 
-          <h2>Welcome Back!</h2>
+          <h2>
+            {isRegister ? "Create Account" : "Welcome Back!"}
+          </h2>
+
           <p className="login-card-subtitle">
-            Login to your healthcare account
+            {isRegister
+              ? "Join Smart Healthcare as a patient"
+              : "Login to your healthcare account"}
           </p>
 
-          <form onSubmit={handleLogin}>
+          <form onSubmit={handleSubmit}>
+            {isRegister && (
+              <>
+                <label className="login-label">Full Name</label>
+
+                <div className="login-input-wrap">
+                  <UserRound size={19} />
+                  <input
+                    type="text"
+                    placeholder="Enter your full name"
+                    value={name}
+                    onChange={(e) => setName(e.target.value)}
+                    required
+                  />
+                </div>
+              </>
+            )}
+
             <label className="login-label">Email Address</label>
 
             <div className="login-input-wrap">
@@ -151,11 +195,13 @@ const Login = ({ onLogin }) => {
 
             <div className="login-input-wrap">
               <LockKeyhole size={19} />
+
               <input
                 type={showPassword ? "text" : "password"}
                 placeholder="Enter your password"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
+                minLength={6}
                 required
               />
 
@@ -165,18 +211,75 @@ const Login = ({ onLogin }) => {
                 onClick={() => setShowPassword(!showPassword)}
                 aria-label={showPassword ? "Hide password" : "Show password"}
               >
-                {showPassword ? <EyeOff size={19} /> : <Eye size={19} />}
+                {showPassword ? (
+                  <EyeOff size={19} />
+                ) : (
+                  <Eye size={19} />
+                )}
               </button>
             </div>
 
-            {error && <div className="login-error">{error}</div>}
+            {isRegister && (
+              <>
+                <label className="login-label">
+                  Confirm Password
+                </label>
+
+                <div className="login-input-wrap">
+                  <LockKeyhole size={19} />
+
+                  <input
+                    type={
+                      showConfirmPassword ? "text" : "password"
+                    }
+                    placeholder="Confirm your password"
+                    value={confirmPassword}
+                    onChange={(e) =>
+                      setConfirmPassword(e.target.value)
+                    }
+                    minLength={6}
+                    required
+                  />
+
+                  <button
+                    type="button"
+                    className="login-password-toggle"
+                    onClick={() =>
+                      setShowConfirmPassword(!showConfirmPassword)
+                    }
+                    aria-label={
+                      showConfirmPassword
+                        ? "Hide password"
+                        : "Show password"
+                    }
+                  >
+                    {showConfirmPassword ? (
+                      <EyeOff size={19} />
+                    ) : (
+                      <Eye size={19} />
+                    )}
+                  </button>
+                </div>
+              </>
+            )}
+
+            {error && (
+              <div className="login-error">{error}</div>
+            )}
 
             <button
               type="submit"
               className="login-submit"
               disabled={loading}
             >
-              {loading ? "Signing In..." : "Login to Dashboard"}
+              {loading
+                ? isRegister
+                  ? "Creating Account..."
+                  : "Signing In..."
+                : isRegister
+                ? "Create Patient Account"
+                : "Login to Dashboard"}
+
               {!loading && <ArrowRight size={20} />}
             </button>
           </form>
@@ -184,6 +287,27 @@ const Login = ({ onLogin }) => {
           <div className="login-card-footer">
             <ShieldCheck size={16} />
             Your account is protected with secure authentication
+          </div>
+
+          <div className="mt-5 text-center">
+            <p className="text-sm text-slate-500 dark:text-slate-400">
+              {isRegister
+                ? "Already have an account?"
+                : "New to Smart Healthcare?"}
+            </p>
+
+            <button
+              type="button"
+              onClick={() => {
+                setIsRegister(!isRegister);
+                setError("");
+              }}
+              className="mt-2 font-semibold text-teal-600 transition hover:text-teal-700 dark:text-teal-400"
+            >
+              {isRegister
+                ? "Login Instead"
+                : "Register as a Patient"}
+            </button>
           </div>
         </section>
       </main>

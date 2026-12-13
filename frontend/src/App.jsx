@@ -420,20 +420,31 @@ function App() {
                     <ArrowUpRight size={18} className="text-slate-300" />
                   </div>
                   <p className="mt-5 text-sm text-slate-500">{stat.title}</p>
+
                   {stat.title === "Health Overview" ? (
-                    <div className="mt-3 flex items-center gap-3">
-                      <div className="flex h-10 w-10 items-center justify-center rounded-full bg-rose-50 dark:bg-rose-900/30">
-                        <HeartPulse size={20} className="text-rose-500" />
+                    <div className="mt-4 rounded-xl bg-gradient-to-br from-rose-50 to-teal-50 p-4 dark:from-rose-900/20 dark:to-teal-900/20">
+                      <div className="flex items-center gap-3">
+                        <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-white shadow-sm dark:bg-gray-800">
+                          <HeartPulse size={24} className="text-rose-500" />
+                        </div>
+
+                        <div>
+                          <p className="font-semibold text-slate-800 dark:text-slate-100">
+                            Personal Health
+                          </p>
+                          <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
+                            Your healthcare journey at a glance
+                          </p>
+                        </div>
                       </div>
 
-                      <div>
-                        <p className="text-sm font-semibold text-slate-700 dark:text-slate-200">
-                          Metrics unavailable
-                        </p>
-                        <p className="mt-1 text-xs text-slate-400">
-                          Personal health tracking
-                        </p>
-                      </div>
+                      <button
+                        onClick={() => setActivePage("appointments")}
+                        className="mt-4 flex w-full items-center justify-center gap-2 rounded-xl bg-teal-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-teal-700"
+                      >
+                        View Appointments
+                        <ArrowUpRight size={16} />
+                      </button>
                     </div>
                   ) : (
                     <h3 className="mt-1 text-3xl font-bold tracking-tight">
@@ -619,61 +630,6 @@ function App() {
               </div>
 
               {/* Recent AI Activity */}
-              <div className="mt-6 border-t border-slate-200 pt-6 dark:border-slate-700">
-                <div className="flex items-center justify-between">
-                  <h4 className="text-sm font-bold text-slate-800 dark:text-slate-100">
-                    Recent AI Activity
-                  </h4>
-                  <span className="text-xs text-teal-600">Your History</span>
-                </div>
-
-                {appointments.filter((a) => a.aiSummary).length > 0 ? (
-                  <div className="mt-4 space-y-3">
-                    {appointments
-                      .filter((a) => a.aiSummary)
-                      .slice(0, 2)
-                      .map((appointment) => (
-                        <div
-                          key={appointment.id}
-                          className="rounded-xl border border-slate-200 p-4 dark:border-slate-700"
-                        >
-                          <div className="flex items-center gap-2">
-                            <div className="rounded-lg bg-violet-50 p-2 text-violet-600 dark:bg-violet-900/30">
-                              <Activity size={16} />
-                            </div>
-
-                            <div>
-                              <p className="text-xs font-semibold text-slate-700 dark:text-slate-200">
-                                AI Symptom Summary
-                              </p>
-                              <p className="text-xs text-slate-400">
-                                {new Date(
-                                  appointment.appointmentDate,
-                                ).toLocaleDateString()}
-                              </p>
-                            </div>
-                          </div>
-
-                          <p className="mt-3 line-clamp-3 text-xs leading-5 text-slate-500 dark:text-slate-400">
-                            {appointment.aiSummary
-                              .replace(/\*\*/g, "")
-                              .replace(/\*/g, "")}
-                          </p>
-                        </div>
-                      ))}
-                  </div>
-                ) : (
-                  <div className="mt-4 rounded-xl bg-slate-50 p-4 dark:bg-slate-800/60">
-                    <p className="text-xs font-medium text-slate-600 dark:text-slate-300">
-                      No AI activity yet
-                    </p>
-                    <p className="mt-1 text-xs text-slate-400">
-                      Your symptom summaries will appear here after booking
-                      appointments.
-                    </p>
-                  </div>
-                )}
-              </div>
             </div>
           </section>
 

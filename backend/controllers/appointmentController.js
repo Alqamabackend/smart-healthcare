@@ -1,4 +1,3 @@
-
 const prisma = require("../config/db");
 const { summarizeSymptoms } = require("../services/aiService");
 const notificationQueue = require("../queues/notificationQueue");
@@ -35,7 +34,19 @@ const bookAppointment = async (req, res) => {
       });
     }
 
-    const date = new Date(appointmentDate);
+
+    // Parse appointment date safely using India timezone
+    const rawAppointmentDate = String(appointmentDate);
+
+    const hasTimezone = /(?:Z|[+-]\d{2}:\d{2})$/i.test(
+      rawAppointmentDate
+    );
+
+    const date = new Date(
+      hasTimezone
+        ? rawAppointmentDate
+        : `${rawAppointmentDate}+05:30`
+    );
 
     if (isNaN(date.getTime()) || date <= new Date()) {
       return res.status(400).json({
@@ -43,23 +54,37 @@ const bookAppointment = async (req, res) => {
       });
     }
 
-    const day = date.getDay();
+    // Extract appointment date and time in Asia/Kolkata
+    const indiaDateParts = new Intl.DateTimeFormat("en-IN", {
+      timeZone: "Asia/Kolkata",
+      weekday: "short",
+      hour: "2-digit",
+      minute: "2-digit",
+      hourCycle: "h23"
+    }).formatToParts(date);
 
-    if (day === 0) {
+    const getPart = (type) =>
+      indiaDateParts.find((part) => part.type === type)?.value;
+
+    const day = getPart("weekday");
+    const hour = Number(getPart("hour"));
+    const minute = Number(getPart("minute"));
+
+    // Sunday is not allowed
+    if (day === "Sun") {
       return res.status(400).json({
         message: "Appointments are not available on Sunday"
       });
     }
 
-    const hour = date.getHours();
-    const minute = date.getMinutes();
-
+    // Appointment timing: 9 AM to 5 PM
     if (hour < 9 || hour > 16 || (hour === 16 && minute > 30)) {
       return res.status(400).json({
         message: "Appointment time must be between 9 AM and 5 PM"
       });
     }
 
+    // Only 30-minute slots are allowed
     if (minute !== 0 && minute !== 30) {
       return res.status(400).json({
         message: "Appointments are available only in 30-minute slots"
@@ -71,6 +96,7 @@ const bookAppointment = async (req, res) => {
         message: "Invalid appointment time"
       });
     }
+
 
     const doctor = await prisma.doctor.findUnique({
       where: {
@@ -123,8 +149,52 @@ const bookAppointment = async (req, res) => {
         appointmentDate: date,
         patientSymptoms,
         aiSummary
+      },
+          include: {
+        patient: {
+          select: {
+            name: true,
+            email: true
+          }
+        }
       }
     });
+
+// Send appointment booking event to n8n
+// This runs independently so n8n failure won't affect booking.
+
+
+const n8nWebhookUrl =
+  process.env.N8N_WEBHOOK_URL ||
+  "http://n8n:5678/webhook/appointment-booked";
+
+fetch(n8nWebhookUrl, {
+  method: "POST",
+  headers: {
+    "Content-Type": "application/json"
+  },
+  body: JSON.stringify({
+    event: "appointment.booked",
+    appointmentId: appointment.id,
+    patientId: appointment.patientId,
+    patientName: appointment.patient.name,
+    patientEmail: appointment.patient.email,
+    doctorId: appointment.doctorId,
+    appointmentDate: appointment.appointmentDate,
+    status: appointment.status
+  })
+})
+  .then((response) => {
+    if (!response.ok) {
+      console.error("n8n webhook failed:", response.status);
+    } else {
+      console.log("n8n appointment webhook triggered successfully");
+    }
+  })
+  .catch((error) => {
+    console.error("n8n webhook error:", error.message);
+  });
+
 
     // Add background notification job with duplicate prevention
     try {

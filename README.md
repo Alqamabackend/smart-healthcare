@@ -5,14 +5,16 @@
   An intelligent healthcare platform designed to simplify appointment management, improve doctor-patient communication, and provide AI-powered assistance.
 </p>
 
+
 <p align="center">
-  ![React](https://img.shields.io/badge/React-Frontend-blue?logo=react)
-  ![Node.js](https://img.shields.io/badge/Node.js-Backend-green?logo=node.js)
-  ![Express](https://img.shields.io/badge/Express.js-Framework-black?logo=express)
-  ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-Database-blue?logo=postgresql)
-  ![Prisma](https://img.shields.io/badge/Prisma-ORM-2D3748?logo=prisma)
-  ![Docker](https://img.shields.io/badge/Docker-Containerization-blue?logo=docker)
+  <img src="https://img.shields.io/badge/React-Frontend-61DAFB?logo=react&logoColor=black" />
+  <img src="https://img.shields.io/badge/Node.js-Backend-339933?logo=node.js&logoColor=white" />
+  <img src="https://img.shields.io/badge/Express.js-Framework-black?logo=express" />
+  <img src="https://img.shields.io/badge/PostgreSQL-Database-4169E1?logo=postgresql&logoColor=white" />
+  <img src="https://img.shields.io/badge/Prisma-ORM-2D3748?logo=prisma" />
+  <img src="https://img.shields.io/badge/Docker-Containerization-2496ED?logo=docker&logoColor=white" />
 </p>
+
 
 ---
 
@@ -70,6 +72,46 @@ It integrates modern technologies such as React, Node.js, PostgreSQL, Prisma, Gr
 - Protected API routes.
 - Server-side input validation.
 - Database-level duplicate appointment prevention.
+
+---
+
+## 📸 Application Screenshots
+
+### 🔐 Login Page
+
+Secure authentication system with role-based access for Patients, Doctors, and Admins.
+
+![Login Page](screenshots/login.png)
+
+### 👤 Patient Dashboard
+
+A personalized dashboard where patients can explore healthcare services and manage their appointments.
+
+![Patient Dashboard](screenshots/Patient_dashboard.png)
+
+### 👨‍⚕️ Doctor Dashboard
+
+A dedicated dashboard for doctors to manage appointments and review patient information.
+
+![Doctor Dashboard](screenshots/Doctor_dashboard.png)
+
+### 📅 Appointment Management
+
+View and manage patient appointments through an organized appointment management interface.
+
+![Appointment List](screenshots/Appointment_list.png)
+
+### 🏥 Doctor Management
+
+Admin dashboard displaying doctor-related information and platform statistics.
+
+![Total Doctors](screenshots/Total_doctor.png)
+
+### 🤖 AI Healthcare Chatbot
+
+An AI-powered healthcare chatbot that provides healthcare-related informational assistance using Groq LLM and RAG.
+
+![AI Chatbot](screenshots/Ai_Chatbot.png)
 
 ## 🛠️ Tech Stack
 
@@ -269,7 +311,7 @@ docker compose down
 
 | Component | Platform |
 |---|---|
-| Frontend | Render |
+| Frontend | Vercel |
 | Backend | Render |
 | Database | Neon PostgreSQL |
 | Redis | Upstash |
@@ -304,7 +346,7 @@ B.Tech – Computer Science and Business Systems
 Heritage Institute of Technology, Kolkata
 
 - GitHub: https://github.com/Alqamabackend
-- LinkedIn: https://www.linkedin.com/in/mohammad-alqama-261a9a301/.
+- LinkedIn: https://www.linkedin.com/in/mohammad-alqama-261a9a301/
 
 ---
 
